@@ -30,6 +30,11 @@ import { advanceSimulationDays } from './math/TimeRate.js';
 import { missionUToDaysSinceEpoch } from './math/MissionTimeline.js';
 import { MissionTimelineUI } from './ui/MissionTimelineUI.js';
 import {
+  MOBILE_BREAKPOINT,
+  isMobileDrawerHidden,
+  shouldRestoreMissionCamera
+} from './ui/UiState.js';
+import {
   DEFAULT_LANGUAGE,
   LANG_STORAGE_KEY,
   detectInitialLanguage,
@@ -605,8 +610,10 @@ function clearActiveMission() {
   const hadMission = Boolean(missionSim?.activeMission);
   const probeView =
     cameraController &&
-    (cameraController.isInstrumentLocked ||
-      cameraController.currentTarget === missionSim?.probeGroup);
+    shouldRestoreMissionCamera({
+      instrumentLocked: cameraController.isInstrumentLocked,
+      probeTargeted: cameraController.currentTarget === missionSim?.probeGroup
+    });
 
   leaveInstrumentView(false);
   missionSim?.clearMission();
@@ -840,7 +847,7 @@ function setMobileDrawerOpen(open) {
     );
   }
 
-  if (!mobileDrawerOpen && wasOpen && window.innerWidth <= 900) {
+  if (!mobileDrawerOpen && wasOpen && window.innerWidth <= MOBILE_BREAKPOINT) {
     drawerBtn?.focus();
   }
   syncMobileDrawerAccessibility();
@@ -850,7 +857,7 @@ function syncMobileDrawerAccessibility() {
   const hud = document.getElementById('hud-grid');
   if (!hud) return;
 
-  const hidden = window.innerWidth <= 900 && !mobileDrawerOpen;
+  const hidden = isMobileDrawerHidden(window.innerWidth, mobileDrawerOpen);
   if (hidden) {
     if (hud.contains(document.activeElement)) {
       document.getElementById('btn-mobile-drawer')?.focus();
@@ -872,7 +879,7 @@ function isCoarsePointer() {
 }
 
 function useLowQuality() {
-  return isCoarsePointer() || window.innerWidth <= 900;
+  return isCoarsePointer() || window.innerWidth <= MOBILE_BREAKPOINT;
 }
 
 function applyResponsiveControlProfile() {
@@ -1183,7 +1190,7 @@ function onResize() {
   starfieldSim?.setPixelRatio(pixelRatio);
   opticsPass?.uniforms.uResolution.value.set(width, height);
   applyResponsiveControlProfile();
-  if (width > 900 && mobileDrawerOpen) {
+  if (width > MOBILE_BREAKPOINT && mobileDrawerOpen) {
     setMobileDrawerOpen(false);
   }
   syncMobileDrawerAccessibility();
@@ -1195,6 +1202,11 @@ function applyQualityProfile() {
 
   if (bloomPass) bloomPass.enabled = !lowQuality;
   ringsSim?.setSteps(lowQuality ? 6 : 10);
+
+  const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+  assetFetcher?.setMaxAnisotropy(
+    lowQuality ? Math.min(4, maxAnisotropy) : maxAnisotropy
+  );
 
   return Math.min(window.devicePixelRatio || 1, maxPixelRatio);
 }
@@ -1316,7 +1328,10 @@ async function bootstrapApp() {
   document.getElementById('labels-layer').appendChild(labelRenderer.domElement);
 
   assetFetcher = new AssetFetcher({
-    maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
+    maxAnisotropy: lowQuality
+      ? Math.min(4, renderer.capabilities.getMaxAnisotropy())
+      : renderer.capabilities.getMaxAnisotropy(),
+    includeOptional: !lowQuality,
     onProgress: setLoaderProgress
   });
   const assets = await assetFetcher.loadAll();

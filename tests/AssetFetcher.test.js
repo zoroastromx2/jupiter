@@ -117,7 +117,35 @@ describe('AssetFetcher probe models', () => {
   });
 });
 
-describe('AssetFetcher timeouts', () => {
+describe('AssetFetcher quality and timeouts', () => {
+  it('skips optional maps and caps anisotropy in low quality', async () => {
+    const urls = [];
+    const textureLoader = {
+      load(url, onLoad) {
+        urls.push(url);
+        queueMicrotask(() => onLoad({ isTexture: true }));
+      }
+    };
+    const fetcher = new AssetFetcher({
+      textureLoader,
+      includeOptional: false,
+      maxAnisotropy: 4
+    });
+
+    const assets = await fetcher.loadAll();
+
+    expect(urls).toHaveLength(5);
+    expect(
+      urls.some((url) => url.includes('_normal') || url.includes('_clouds'))
+    ).toBe(false);
+    expect(assets.jupiterColor.anisotropy).toBe(4);
+    expect(assets.jupiterNormal.isDataTexture).toBe(true);
+    expect(assets.jupiterClouds.isDataTexture).toBe(true);
+
+    fetcher.setMaxAnisotropy(2);
+    expect(assets.jupiterColor.anisotropy).toBe(2);
+  });
+
   it('falls back when a texture request never finishes', async () => {
     const fetcher = new AssetFetcher({
       textureLoader: { load() {} },

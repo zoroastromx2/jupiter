@@ -86,6 +86,7 @@ export class AssetFetcher {
     this.textureLoader = options.textureLoader || new THREE.TextureLoader();
     this.gltfLoader = options.gltfLoader || new GLTFLoader();
     this.maxAnisotropy = Math.max(1, options.maxAnisotropy ?? 1);
+    this.includeOptional = options.includeOptional ?? true;
     this.onProgress = options.onProgress ?? null;
     this.timeoutMs = options.timeoutMs ?? 15_000;
     this.baseUrl =
@@ -126,6 +127,18 @@ export class AssetFetcher {
     texture.generateMipmaps = true;
     texture.needsUpdate = true;
     return texture;
+  }
+
+  setMaxAnisotropy(maxAnisotropy) {
+    const next = Math.max(1, maxAnisotropy);
+    if (next === this.maxAnisotropy) return;
+
+    this.maxAnisotropy = next;
+    for (const asset of Object.values(this.assets)) {
+      if (!asset?.isTexture) continue;
+      asset.anisotropy = next;
+      asset.needsUpdate = true;
+    }
   }
 
   loadTexture(spec) {
@@ -169,10 +182,13 @@ export class AssetFetcher {
   }
 
   async loadAll() {
+    const specs = this.includeOptional
+      ? ASSET_SPECS
+      : ASSET_SPECS.filter((spec) => !spec.optional);
     let settled = 0;
-    const total = ASSET_SPECS.length;
+    const total = specs.length;
 
-    const promises = ASSET_SPECS.map(async (spec) => {
+    const promises = specs.map(async (spec) => {
       const texture = await this.loadTexture(spec);
       settled += 1;
       this.onProgress?.(settled / total);

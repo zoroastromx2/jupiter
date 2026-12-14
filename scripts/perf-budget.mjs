@@ -33,6 +33,12 @@ const BUDGETS = {
   minFps: Number(process.env.PERF_MIN_FPS ?? 2)
 };
 const FPS_SAMPLE_MS = Number(process.env.PERF_FPS_SAMPLE_MS ?? 2_000);
+const CDP_TIMEOUT_MS = 15_000;
+const PROBE_MODEL_FILES = [
+  'models/pioneer_11.glb',
+  'models/voyager_1.glb',
+  'models/voyager_2.glb'
+];
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -181,20 +187,51 @@ function connectCdp(wsEndpoint) {
     const consoleMessages = [];
     const exceptions = [];
     const badResponses = [];
+    const failedRequests = [];
+    const requestUrls = new Map();
     let nextId = 0;
 
     const send = (method, params = {}) =>
-      new Promise((resolveSend) => {
+      new Promise((resolveSend, rejectSend) => {
         const id = (nextId += 1);
-        pending.set(id, resolveSend);
-        socket.send(JSON.stringify({ id, method, params }));
+        const timer = setTimeout(() => {
+          pending.delete(id);
+          rejectSend(
+            new Error(`CDP ${method} timed out after ${CDP_TIMEOUT_MS} ms.`)
+          );
+        }, CDP_TIMEOUT_MS);
+
+        pending.set(id, {
+          resolve: (message) => {
+            clearTimeout(timer);
+            resolveSend(message);
+          },
+          reject: (error) => {
+            clearTimeout(timer);
+            rejectSend(error);
+          }
+        });
+
+        try {
+          socket.send(JSON.stringify({ id, method, params }));
+        } catch (error) {
+          pending.delete(id);
+          clearTimeout(timer);
+          rejectSend(error);
+        }
       });
+
+    const rejectPending = (error) => {
+      for (const entry of pending.values()) entry.reject(error);
+      pending.clear();
+    };
 
     socket.addEventListener('message', (event) => {
       const message = JSON.parse(event.data);
       if (message.id && pending.has(message.id)) {
-        pending.get(message.id)(message);
+        const entry = pending.get(message.id);
         pending.delete(message.id);
+        entry.resolve(message);
         return;
       }
 
@@ -212,6 +249,20 @@ function connectCdp(wsEndpoint) {
           message.params.exceptionDetails.exception?.description ??
             message.params.exceptionDetails.text
         );
+      }
+
+      if (message.method === 'Network.requestWillBeSent') {
+        requestUrls.set(
+          message.params.requestId,
+          message.params.request.url
+        );
+      }
+
+      if (message.method === 'Network.loadingFailed') {
+        failedRequests.push({
+          url: requestUrls.get(message.params.requestId) ?? '',
+          errorText: message.params.errorText
+        });
       }
 
       if (message.method === 'Network.responseReceived') {
@@ -246,15 +297,26 @@ function connectCdp(wsEndpoint) {
           evaluate,
           consoleMessages,
           exceptions,
-          badResponses
+          badResponses,
+          failedRequests
         });
       },
       { once: true }
     );
 
+    socket.addEventListener('close', () => {
+      rejectPending(new Error('Chrome DevTools socket closed.'));
+    });
+
     socket.addEventListener(
       'error',
-      () => reject(new Error('Could not connect to the Chrome DevTools endpoint.')),
+      () => {
+        const error = new Error(
+          'Could not connect to the Chrome DevTools endpoint.'
+        );
+        rejectPending(error);
+        reject(error);
+      },
       { once: true }
     );
   });
@@ -349,8 +411,15 @@ async function main() {
     if (!page) throw new Error('Chrome exposed no page target.');
 
     client = await connectCdp(page.webSocketDebuggerUrl);
-    const { socket, send, evaluate, consoleMessages, exceptions, badResponses } =
-      client;
+    const {
+      socket,
+      send,
+      evaluate,
+      consoleMessages,
+      exceptions,
+      badResponses,
+      failedRequests
+    } = client;
 
     await send('Runtime.enable');
     await send('Page.enable');
@@ -402,6 +471,13 @@ async function main() {
     const localBadResponses = badResponses.filter(({ url }) =>
       url.startsWith(`http://127.0.0.1:${serverPort}/`)
     );
+    const localFailedRequests = failedRequests.filter(({ url }) =>
+      url.startsWith(`http://127.0.0.1:${serverPort}/`)
+    );
+    const missingModels = PROBE_MODEL_FILES.filter((file) => {
+      const path = join(DIST, file);
+      return !existsSync(path) || statSync(path).size === 0;
+    });
 
     const failures = [];
     if (firstFrameMs === null) {
@@ -432,6 +508,14 @@ async function main() {
     for (const response of localBadResponses) {
       failures.push(`HTTP ${response.status} for ${response.url}`);
     }
+    for (const request of localFailedRequests) {
+      failures.push(
+        `failed request for ${request.url}: ${request.errorText}`
+      );
+    }
+    for (const file of missingModels) {
+      failures.push(`missing model file ${file}`);
+    }
     if (clockWarnings.length > 0) {
       failures.push('THREE.Clock deprecation warning is present');
     }
@@ -451,6 +535,8 @@ async function main() {
     );
     console.log(`  exceptions        ${exceptions.length}`);
     console.log(`  bad local HTTP    ${localBadResponses.length}`);
+    console.log(`  failed local      ${localFailedRequests.length}`);
+    console.log(`  missing models    ${missingModels.length}`);
     console.log(`  Clock warnings    ${clockWarnings.length}`);
 
     if (failures.length > 0) {
