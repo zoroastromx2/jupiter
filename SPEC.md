@@ -73,7 +73,7 @@ this spec; results are recorded in §11.
 ```bash
 npm install          # install dependencies from package-lock.json
 npm run dev          # Vite dev server, http://localhost:3000, host exposed
-npm test             # Vitest, single run (48 tests / 10 files)
+npm test             # Vitest, single run (90 tests / 19 files)
 npm run build        # production bundle into dist/
 npm run preview      # serve the built dist/ locally
 npm run perf         # boot performance budget (Node 22+, headless Chrome)
@@ -100,8 +100,8 @@ package.json                   Scripts, engines, runtime and dev dependencies
 .github/workflows/deploy.yml   test → build + perf → GitHub Pages
 public/                        Served verbatim: textures (5 MB) and GLB models (6 MB)
 src/
-  main.js                      Bootstrap, DOM wiring, UI state, frame loop (~1,000 lines)
-  style.css                    HUD, glass panels, labels, responsive layout (~1,400 lines)
+  main.js                      Bootstrap, DOM wiring, UI state, frame loop (~1,500 lines)
+  style.css                    HUD, glass panels, labels, responsive layout (~2,300 lines)
   math/
     AstroScale.js              Units, J2000 epoch, NASA/JPL constants, ring boundaries
     KeplerOrbit.js             Newton-Raphson Kepler solver, orbital position, Sun direction
@@ -109,7 +109,7 @@ src/
     JupiterSimulator.js        Oblate spheroid, System III spin, heliocentric Sun, moon uniforms
     GalileanMoonSimulator.js   LAN/inclination pivots, Kepler position, tide lock, surface mount
     JovianRingsSimulator.js    Bounding cylinder, raymarch uniforms, shepherd markers
-    MissionSimulator.js        Trajectory curves, periapsis remap, probe models, optics (~1,030 lines)
+    MissionSimulator.js        Trajectory curves, periapsis remap, probe models, optics (~1,100 lines)
     CameraController.js        Orbital / surface / instrument state machine, GSAP transitions
     AssetFetcher.js            Texture and GLB pipeline with fallbacks and base-path resolution
     StarfieldSimulator.js      Deterministic 3,200-star point field
@@ -121,7 +121,7 @@ src/
     jovian_rings.vert / .frag  Single-pass forward-scattering dust raymarch
     starfield.vert / .frag     Additive star points
     VintageOpticsShader.js     Post-process Vidicon / reseau / CCD / JunoCam looks
-tests/                         10 Vitest files mirroring math, data and core classes
+tests/                         19 Vitest files covering math, data, core and UI state
 scripts/perf-budget.mjs        Boot budget: static server, CDP, headless Chrome
 dist/                          Build output (git-ignored; do not treat as source)
 ```
@@ -151,8 +151,8 @@ main.js
 Boot waits for textures only; mission GLBs are fetched when a mission is
 selected and swapped into the probe when they arrive (Iteration 2).
 
-1. `daysSinceEpoch` advances by `delta × timeScale × 1/24` (×1 = one simulated
-   hour per real second), unless paused.
+1. `daysSinceEpoch` advances by `delta × timeScale ÷ 86,400` (×1 = one simulated
+   second per real second), unless paused.
 2. Jupiter updates spin, heliocentric position and Sun direction.
 3. Rings and moons update from the same clock.
 4. `jupiterSim.updateMoonUniforms()` pushes live world positions/radii into the
@@ -204,7 +204,7 @@ Conventions:
 - Physical constants live only in `AstroScale.js`.
 - UI strings live in `index.html` or `HistoricalMissions.js`, not scattered in code.
 - Shader files are imported with Vite's `?raw` suffix.
-- Mission data uses Spanish titles/descriptions while the UI chrome is English
+- Mission copy lives in `I18n.js`; `HistoricalMissions.js` holds geometry, epochs and optics.
   (known gap G8).
 
 ---
@@ -230,7 +230,7 @@ thresholds, no browser environment.
 | Shaders, optics look, WebGL output | **No** | — |
 | Accessibility, keyboard flow, responsive layout | **No** | — |
 
-Suite after Iteration 3: 10 files / 48 tests. The browser smoke and
+Suite after the quality pass: 19 files / 90 tests. The browser smoke and
 `npm run perf` (§11) are external to `npm test`.
 
 Rules for changes:
@@ -283,7 +283,7 @@ landed in Iteration 1.)
 The baseline is accepted when all of the following hold. Commands are evidence;
 visual criteria are a manual checklist.
 
-1. `npm ci && npm test` → 41/41 passing.
+1. `npm ci && npm test` → 90/90 passing.
 2. `npm run build` → exit 0, `dist/index.html` + hashed JS/CSS emitted.
 3. `npm run dev` → page boots, loader reaches 100%, no uncaught console error.
 4. Target selection, close orbit, surface view, Esc, time dilation, pause,
@@ -325,15 +325,15 @@ G13 closed (`THREE.Timer`, no deprecation warning).
 | ID | Gap | Evidence | Suggested action |
 |---|---|---|---|
 | G1 | CI deploys without running tests — **closed, verified in CI** | `test` job added; `build` now declares `needs: test` | — |
-| G2 | No code licence | No `LICENSE` at root; README credits assets only | Choose a licence; review CC BY-SA implications of the Ganymede/Callisto maps |
+| G2 | No code licence — **closed** | `LICENSE` (MIT) and `license` field added; README keeps asset credits | — |
 | G3 | Epoch constants duplicated — **closed** | `MissionSimulator.js` now imports `J2000_EPOCH_MS` and `MS_PER_DAY` from `AstroScale` | — |
-| G4 | UI and boot logic untested — **partial** | `main.js` (~1,000 lines) has no test; `CameraController` is now covered | Extract testable state helpers; add jsdom tests for `main.js` |
+| G4 | UI and boot logic untested — **partial** | `main.js` (~1,500 lines) still has no test; `CameraController`, `MissionTimelineUI`, `TouchNavigationController` and UI state helpers are covered | Add a jsdom/browser test for `main.js` boot wiring |
 | G5 | No performance guard — **closed** | `npm run perf` checks first frame, payload and lazy models; the `perf` CI job gates `deploy` | — |
 | G6 | No lint/format/coverage | No ESLint/Prettier/c8 config or scripts | Add on request; define thresholds in this spec first |
-| G7 | Mixed languages | English UI chrome, Spanish mission titles/labels, `lang="en"` | Pick one product language or add an i18n layer |
-| G8 | External font dependency | Google Fonts `<link>` in `index.html` | Self-host fonts or document the network requirement |
-| G9 | Large modules | `main.js` ~1,000 lines, `MissionSimulator` ~1,030, `style.css` ~1,400 | Split by responsibility when touching them (HUD view, mission playback, styles) |
-| G10 | No runtime resilience — **partial** | No WebGL context-loss handler; `StarfieldSimulator` guard added in Iteration 1 | Add context restore + fallback |
+| G7 | Mixed languages — **closed** | Runtime EN/ES dictionary covers UI and mission copy | — |
+| G8 | External font dependency — **closed** | Cinzel and IBM Plex Mono are self-hosted with OFL licences | — |
+| G9 | Large modules | `main.js` ~1,500 lines, `MissionSimulator` ~1,100, `style.css` ~2,300 | Split by responsibility when touching them (HUD view, mission playback, styles) |
+| G10 | No runtime resilience — **closed** | Context-loss handler shows a message and reloads on restore | — |
 | G11 | No coverage of the visual result | Shaders and optics have no reference images | Add screenshot baselines if visual regressions become a concern |
 | G12 | Stale `dist/` in the tree | `dist/` exists locally (git-ignored) and can drift from `src/` | Build only in CI; keep local `dist/` out of reviews |
 | G13 | Deprecated `THREE.Clock` — **closed** | Replaced by `THREE.Timer`; the perf script fails if the warning returns | — |

@@ -51,8 +51,6 @@ export class JupiterSimulator {
     this.sunDirection = new THREE.Vector3(0, 0, 1);
     this.jupiterHeliocentric = new THREE.Vector3();
     this.sunDistanceKm = JUPITER.SUN_DISTANCE_KM;
-    this.rotationPhase = 0;
-    this.daysSinceEpoch = 0;
 
     this.moonsPosition = [
       new THREE.Vector3(),
@@ -122,12 +120,9 @@ export class JupiterSimulator {
   }
 
   update(daysSinceEpoch) {
-    this.daysSinceEpoch = daysSinceEpoch;
-
     const phase =
       (((daysSinceEpoch / this.rotationPeriodDays) % 1) + 1) % 1;
-    this.rotationPhase = phase * TWO_PI;
-    this.spinGroup.rotation.y = this.rotationPhase;
+    this.spinGroup.rotation.y = phase * TWO_PI;
 
     jupiterHeliocentricPosition(
       daysSinceEpoch,

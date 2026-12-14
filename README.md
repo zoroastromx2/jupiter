@@ -13,7 +13,8 @@ npm install
 npm run dev
 ```
 
-Open the URL printed by Vite (default `http://localhost:3000`).
+Open the URL printed by Vite (default `http://localhost:3000`). A browser with
+WebGL2 is required.
 
 Other scripts:
 
@@ -91,3 +92,13 @@ and select 1 h/s or 1 d/s to watch moon shadows cross the cloud belts.
   [Sketchfab](https://skfb.ly/o6uwE).
 - Voyager 2 model: "Crusader 5 probe No.2" by Epicfaceball, CC BY 4.0,
   [Sketchfab](https://skfb.ly/pBHXJ).
+
+## Font credits
+
+- Cinzel and IBM Plex Mono are self-hosted from the Google Fonts projects under
+  the SIL Open Font License 1.1. Licence texts are in `src/assets/fonts/`.
+
+## License
+
+The application code is released under the MIT License; see `LICENSE`. Textures,
+models and fonts remain under the licences credited above.

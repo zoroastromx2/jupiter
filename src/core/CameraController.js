@@ -3,6 +3,17 @@ import { gsap } from 'gsap';
 
 const TRANSITION_SECONDS = 1.7;
 
+function transitionDuration() {
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return 0;
+  }
+  return TRANSITION_SECONDS;
+}
+
 /**
  * Camera focus / follow / surface-mount controller.
  * All per-frame vectors are preallocated; update() is allocation-free.
@@ -84,7 +95,7 @@ export class CameraController {
     this.progress.value = 0;
     this.tween = gsap.to(this.progress, {
       value: 1,
-      duration: TRANSITION_SECONDS,
+      duration: transitionDuration(),
       ease: 'power3.inOut',
       onUpdate: () => this.applyFocusTransition(),
       onComplete: () => {
@@ -171,7 +182,7 @@ export class CameraController {
     this.progress.value = 0;
     this.tween = gsap.to(this.progress, {
       value: 1,
-      duration: TRANSITION_SECONDS,
+      duration: transitionDuration(),
       ease: 'power3.inOut',
       onUpdate: () => {
         mount.getWorldPosition(this.surfaceMountPosition);

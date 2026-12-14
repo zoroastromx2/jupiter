@@ -262,5 +262,3 @@ export class AssetFetcher {
     return pending;
   }
 }
-
-export { ASSET_SPECS };

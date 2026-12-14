@@ -553,10 +553,8 @@ export class MissionSimulator {
     );
     afterGlow.position.z = -0.75;
     group.add(afterGlow);
-    this.galileoProbeMaterials.push(glowMaterial);
 
     group.scale.setScalar(2.0);
-    this.trajectoryGroup.add(group);
     return group;
   }
 

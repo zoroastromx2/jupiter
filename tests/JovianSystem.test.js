@@ -50,7 +50,7 @@ describe('Jovian system simulation', () => {
       Math.acos(THREE.MathUtils.clamp(jupiter.poleWorld.dot(orbitalNormal), -1, 1))
     );
 
-    expect(tiltDegrees).toBeCloseTo(CONSTANTS.JUPITER.AXIAL_TILT_DEG, 1);
+    expect(tiltDegrees).toBeCloseTo(3.13, 1);
   });
 
   it('keeps each Galilean moon at its prescribed semi-major axis', () => {

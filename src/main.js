@@ -340,17 +340,18 @@ function refreshMissionUi() {
     : offLabel;
   refreshInstrumentLensReadout();
 
-  if (active && missionDescriptionEl) {
-    missionDescriptionEl.textContent = getMissionDescription(
-      missionSim.activeMission.key,
-      currentLang
-    );
-  }
-
   if (!cameraController?.isInstrumentLocked) {
     instrumentHudEl.hidden = true;
   }
   updateViewState();
+}
+
+function refreshMissionDescription() {
+  if (!missionDescriptionEl || !missionSim?.activeMission) return;
+  missionDescriptionEl.textContent = getMissionDescription(
+    missionSim.activeMission.key,
+    currentLang
+  );
 }
 
 function refreshInstrumentLensReadout() {
@@ -588,11 +589,8 @@ function selectMission(planet, key) {
   );
 
   missionSelectorEl.value = `${planet}:${key}`;
-  missionDescriptionEl.textContent = getMissionDescription(
-    key,
-    currentLang
-  );
   missionDescriptionEl.hidden = false;
+  refreshMissionDescription();
   followProbe = false;
   if (labelRenderer) labelRenderer.domElement.style.visibility = '';
   if (instrumentHudEl) instrumentHudEl.hidden = true;
@@ -882,6 +880,17 @@ function useLowQuality() {
   return isCoarsePointer() || window.innerWidth <= MOBILE_BREAKPOINT;
 }
 
+function supportsWebGL2() {
+  try {
+    return Boolean(
+      window.WebGL2RenderingContext &&
+      document.createElement('canvas').getContext('webgl2')
+    );
+  } catch {
+    return false;
+  }
+}
+
 function applyResponsiveControlProfile() {
   if (!controls) return;
   const profile = getTouchControlProfile(isCoarsePointer(), window.innerWidth);
@@ -990,7 +999,6 @@ function refreshClock() {
       `${sunDistance.toFixed(2)} ${t(currentLang, 'millionKm')}`;
   }
   document.getElementById('fps').textContent = `${Math.round(state.fps)} FPS`;
-  updateViewState();
   applyOrbitVisibility();
 }
 
@@ -1088,6 +1096,7 @@ function applyLanguage(lang, persist = false) {
   refreshSelectionUI();
   refreshTimeControls();
   refreshMissionUi();
+  refreshMissionDescription();
   refreshInstrumentReadout();
   if (jupiterSim) refreshClock();
   missionSim?.setLanguage(currentLang);
@@ -1242,6 +1251,13 @@ async function bootstrapApp() {
 
   a11yStatusEl = document.getElementById('a11y-status');
   lowQuality = useLowQuality();
+
+  if (!supportsWebGL2()) {
+    const label = document.getElementById('loader-label');
+    if (label) label.textContent = t(currentLang, 'webgl2Required');
+    return;
+  }
+
   maxPixelRatio = lowQuality ? 1.25 : 1.75;
 
   const canvas = document.getElementById('webgl-canvas');
@@ -1351,6 +1367,7 @@ async function bootstrapApp() {
     steps: lowQuality ? 6 : 10
   });
   starfieldSim = new StarfieldSimulator(scene);
+  starfieldSim.setPixelRatio(renderer.getPixelRatio());
 
   sunLight = new THREE.DirectionalLight(0xfff1da, 2.2);
   sunLight.position.copy(jupiterSim.sunDirection).multiplyScalar(2000);

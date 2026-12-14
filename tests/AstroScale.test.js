@@ -14,10 +14,7 @@ describe('Jovian constants', () => {
   it('matches the Jovian radii, rotation and obliquity', () => {
     expect(CONSTANTS.JUPITER.RADIUS_EQUATORIAL).toBe(71492.0);
     expect(CONSTANTS.JUPITER.RADIUS_POLAR).toBe(66854.0);
-    expect(CONSTANTS.JUPITER.EQUATORIAL_RADIUS).toBe(71492.0);
-    expect(CONSTANTS.JUPITER.POLAR_RADIUS).toBe(66854.0);
     expect(CONSTANTS.JUPITER.ROTATION_PERIOD_DAYS).toBe(0.41354);
-    expect(CONSTANTS.JUPITER.AXIAL_TILT_DEG).toBe(3.13);
   });
 
   it('matches all four Galilean moon elements', () => {
@@ -33,7 +30,7 @@ describe('Jovian constants', () => {
       expect(CONSTANTS[id].ORBIT_SEMI_MAJOR).toBe(values[1]);
       expect(CONSTANTS[id].ORBIT_PERIOD).toBe(values[2]);
       expect(CONSTANTS[id].INCLINATION).toBe(values[3]);
-      expect(CONSTANTS[id].ECCENTRICITY).toBe(values[4]);
+      expect(CONSTANTS[id].ORBIT_ECCENTRICITY).toBe(values[4]);
       expect(CONSTANTS[id].MEAN_ANOMALY_EPOCH).toBeTypeOf('number');
     }
   });

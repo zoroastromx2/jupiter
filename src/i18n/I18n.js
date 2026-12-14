@@ -74,6 +74,8 @@ const TRANSLATIONS = {
     loaderHeading: 'Assembling the system',
     loaderAssets: 'Loading assets',
     loaderError: 'Unable to load the simulation. Check the console.',
+    webgl2Required:
+      'This simulation requires WebGL2. Enable hardware acceleration or use a supported browser.',
     contextLost: 'WebGL context lost. Reload to continue.',
     missionWindow: '{hours}h window',
     missionPeriapsis: 'Periapsis · T+00:00',
@@ -178,6 +180,8 @@ const TRANSLATIONS = {
     loaderHeading: 'Ensamblando el sistema',
     loaderAssets: 'Cargando recursos',
     loaderError: 'No se pudo cargar la simulación. Revisa la consola.',
+    webgl2Required:
+      'Esta simulación requiere WebGL2. Activa la aceleración por hardware o usa un navegador compatible.',
     contextLost: 'Se perdió el contexto WebGL. Recarga para continuar.',
     missionWindow: 'Ventana de {hours}h',
     missionPeriapsis: 'Periapsis · T+00:00',
