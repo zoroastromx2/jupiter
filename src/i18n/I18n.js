@@ -74,6 +74,7 @@ const TRANSLATIONS = {
     loaderHeading: 'Assembling the system',
     loaderAssets: 'Loading assets',
     loaderError: 'Unable to load the simulation. Check the console.',
+    contextLost: 'WebGL context lost. Reload to continue.',
     missionWindow: '{hours}h window',
     missionPeriapsis: 'Periapsis · T+00:00',
     missionOutsideWindow: 'Outside window',
@@ -177,6 +178,7 @@ const TRANSLATIONS = {
     loaderHeading: 'Ensamblando el sistema',
     loaderAssets: 'Cargando recursos',
     loaderError: 'No se pudo cargar la simulación. Revisa la consola.',
+    contextLost: 'Se perdió el contexto WebGL. Recarga para continuar.',
     missionWindow: 'Ventana de {hours}h',
     missionPeriapsis: 'Periapsis · T+00:00',
     missionOutsideWindow: 'Fuera de ventana',
@@ -517,22 +519,18 @@ export function getMissionPlanetLabel(planetKey, lang = DEFAULT_LANGUAGE) {
   return planetKey;
 }
 
-export function getMissionDescription(missionKey, lang = DEFAULT_LANGUAGE, fallback = '') {
+export function getMissionDescription(missionKey, lang = DEFAULT_LANGUAGE) {
   const safeLang = normalizeLanguage(lang);
-  return MISSION_COPY[missionKey]?.description?.[safeLang] ?? fallback;
+  return MISSION_COPY[missionKey]?.description?.[safeLang] ?? '';
 }
 
 export function getMilestoneTitle(
   missionKey,
   milestoneIndex,
-  lang = DEFAULT_LANGUAGE,
-  fallback = ''
+  lang = DEFAULT_LANGUAGE
 ) {
   const safeLang = normalizeLanguage(lang);
-  return (
-    MISSION_COPY[missionKey]?.milestones?.[safeLang]?.[milestoneIndex] ??
-    fallback
-  );
+  return MISSION_COPY[missionKey]?.milestones?.[safeLang]?.[milestoneIndex] ?? '';
 }
 
 export function formatLocalizedRate(rate, paused, lang = DEFAULT_LANGUAGE) {

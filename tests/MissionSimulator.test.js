@@ -178,6 +178,22 @@ describe('MissionSimulator mission lifecycle', () => {
     expect(simulator.probeVisual.visible).toBe(true);
   });
 
+  it('updates milestone classes only when the active milestone changes', () => {
+    const { simulator } = createLifecycleSimulator();
+    const juno = MISSIONS.JUPITER.juno;
+    const startDays = daysFor(juno);
+
+    simulator.loadMission('JUPITER', 'juno', startDays);
+    const toggle = simulator.milestoneBadges[0].element.classList.toggle;
+    toggle.mockClear();
+
+    simulator.update(startDays);
+    expect(toggle).not.toHaveBeenCalled();
+
+    simulator.update(startDays + (0.4 * juno.windowHours) / 24);
+    expect(toggle).toHaveBeenCalled();
+  });
+
   it('disposes the previous mission and rebuilds for the next one', () => {
     const { simulator, system } = createLifecycleSimulator();
     const juno = MISSIONS.JUPITER.juno;

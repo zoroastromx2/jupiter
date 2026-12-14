@@ -60,6 +60,7 @@ export class MissionSimulator {
     this.curveRadius = 1;
     this.periapsisU = 0.5;
     this.currentU = 0;
+    this.activeMilestoneIndex = -1;
     this.eventMs = 0;
     this.windowHours = 48;
     this.radiusEq = 1;
@@ -667,8 +668,7 @@ export class MissionSimulator {
       element.textContent = getMilestoneTitle(
         mission.key,
         i,
-        this.language,
-        milestone.title
+        this.language
       );
       element.style.setProperty('--mission-color', missionColor);
 
@@ -703,8 +703,7 @@ export class MissionSimulator {
       badge.element.textContent = getMilestoneTitle(
         this.activeMission.key,
         badge.index ?? i,
-        this.language,
-        badge.milestone.title
+        this.language
       );
     }
   }
@@ -857,6 +856,7 @@ export class MissionSimulator {
     this.activeSystem = null;
     this.eventMs = 0;
     this.currentU = 0;
+    this.activeMilestoneIndex = -1;
     this.instrumentMode = false;
   }
 
@@ -886,7 +886,6 @@ export class MissionSimulator {
     this.tempMatrix.makeBasis(this.tempRight, this.tempUp, this.tempTangent);
     this.probeGroup.quaternion.setFromRotationMatrix(this.tempMatrix);
 
-    this.trajectoryGroup.updateMatrixWorld(true);
     this.probeGroup.getWorldPosition(this.tempProbeWorld);
     const cameraDistance = camera
       ? camera.position.distanceTo(this.tempProbeWorld)
@@ -899,6 +898,9 @@ export class MissionSimulator {
       this.activeMission.milestones,
       u
     );
+    const activeChanged = activeMilestoneIndex !== this.activeMilestoneIndex;
+    if (activeChanged) this.activeMilestoneIndex = activeMilestoneIndex;
+
     for (let i = 0; i < this.milestoneBadges.length; i += 1) {
       const badge = this.milestoneBadges[i];
       const marker = badge.marker;
@@ -910,7 +912,12 @@ export class MissionSimulator {
       marker.scale.setScalar(
         clamp(markerDistance * 0.008, 0.25, 3.0) * activeScale
       );
-      badge.element.classList.toggle('is-active', i === activeMilestoneIndex);
+      if (activeChanged) {
+        badge.element.classList.toggle(
+          'is-active',
+          i === activeMilestoneIndex
+        );
+      }
     }
 
     if (this.activeMission.key === 'juno' && this.junoSpinGroup) {

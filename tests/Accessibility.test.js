@@ -34,3 +34,14 @@ describe('mobile drawer accessibility', () => {
     expect(css.slice(openRule)).toContain('visibility: visible');
   });
 });
+
+describe('target selection semantics', () => {
+  it('exposes aria-pressed on every target row', () => {
+    const rows =
+      html.match(
+        /<button class="target-row[^"]*"[^>]*aria-pressed="(?:true|false)">/g
+      ) ?? [];
+
+    expect(rows).toHaveLength(5);
+  });
+});

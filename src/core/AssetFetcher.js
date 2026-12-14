@@ -87,6 +87,7 @@ export class AssetFetcher {
     this.gltfLoader = options.gltfLoader || new GLTFLoader();
     this.maxAnisotropy = Math.max(1, options.maxAnisotropy ?? 1);
     this.onProgress = options.onProgress ?? null;
+    this.timeoutMs = options.timeoutMs ?? 15_000;
     this.baseUrl =
       options.baseUrl ??
       (import.meta.env?.BASE_URL ?? '/');
@@ -133,26 +134,38 @@ export class AssetFetcher {
       : THREE.LinearSRGBColorSpace;
 
     return new Promise((resolve) => {
+      let settled = false;
+      let timer = null;
+      const finish = (texture) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(texture);
+      };
+      timer = setTimeout(
+        () => finish(this.createTextureFallback(spec, colorSpace)),
+        this.timeoutMs
+      );
+
       this.textureLoader.load(
         this.assetUrl(spec.file),
         (texture) => {
           this.configureTexture(texture, colorSpace);
-          resolve(texture);
+          finish(texture);
         },
         undefined,
-        () => {
-          if (spec.optional) {
-            resolve(null);
-          } else {
-            const fallback = COLOR_ASSETS.has(spec.key)
-              ? createFallbackColor()
-              : createNeutralTexture(128);
-            this.configureTexture(fallback, colorSpace);
-            resolve(fallback);
-          }
-        }
+        () => finish(this.createTextureFallback(spec, colorSpace))
       );
     });
+  }
+
+  createTextureFallback(spec, colorSpace) {
+    if (spec.optional) return null;
+
+    const fallback = COLOR_ASSETS.has(spec.key)
+      ? createFallbackColor()
+      : createNeutralTexture(128);
+    return this.configureTexture(fallback, colorSpace);
   }
 
   async loadAll() {
@@ -189,11 +202,21 @@ export class AssetFetcher {
 
   loadGLB(relativePath) {
     return new Promise((resolve) => {
+      let settled = false;
+      let timer = null;
+      const finish = (scene) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(scene);
+      };
+      timer = setTimeout(() => finish(null), this.timeoutMs);
+
       this.gltfLoader.load(
         this.assetUrl(relativePath),
-        (gltf) => resolve(gltf.scene ?? gltf.scenes?.[0] ?? null),
+        (gltf) => finish(gltf.scene ?? gltf.scenes?.[0] ?? null),
         undefined,
-        () => resolve(null)
+        () => finish(null)
       );
     });
   }

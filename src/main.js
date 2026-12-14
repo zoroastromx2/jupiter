@@ -100,6 +100,7 @@ let sunLight;
 let simulationDate = new Date();
 let selectedBodyId = 'jupiter';
 let simulationStarted = false;
+let contextLost = false;
 let followProbe = false;
 let instrumentOpticalMilestone = null;
 let lowQuality = false;
@@ -211,6 +212,7 @@ function refreshSelectionUI() {
     const id = BODY_ORDER[i];
     const active = id === selectedBodyId;
     targetButtons[id]?.classList.toggle('is-active', active);
+    targetButtons[id]?.setAttribute('aria-pressed', String(active));
     const chip = mobileBodyChips[id];
     if (chip) {
       chip.classList.toggle('is-active', active);
@@ -335,8 +337,7 @@ function refreshMissionUi() {
   if (active && missionDescriptionEl) {
     missionDescriptionEl.textContent = getMissionDescription(
       missionSim.activeMission.key,
-      currentLang,
-      missionSim.activeMission.description
+      currentLang
     );
   }
 
@@ -583,8 +584,7 @@ function selectMission(planet, key) {
   missionSelectorEl.value = `${planet}:${key}`;
   missionDescriptionEl.textContent = getMissionDescription(
     key,
-    currentLang,
-    mission.description
+    currentLang
   );
   missionDescriptionEl.hidden = false;
   followProbe = false;
@@ -1110,6 +1110,7 @@ function updateHud(delta) {
 
 function tick() {
   requestAnimationFrame(tick);
+  if (contextLost) return;
 
   timer.update();
   const delta = timer.getDelta();
@@ -1187,6 +1188,20 @@ function onResize() {
   syncMobileDrawerAccessibility();
 }
 
+function handleContextLost(event) {
+  event.preventDefault();
+  contextLost = true;
+
+  const loader = document.getElementById('loader');
+  const label = document.getElementById('loader-label');
+  if (label) label.textContent = t(currentLang, 'contextLost');
+  if (loader) loader.classList.remove('is-hidden');
+}
+
+function handleContextRestored() {
+  window.location.reload();
+}
+
 function setLoaderProgress(fraction) {
   const percent = Math.max(0, Math.min(100, Math.round(fraction * 100)));
   const progress = document.getElementById('loader-progress');
@@ -1207,6 +1222,8 @@ async function bootstrapApp() {
   maxPixelRatio = lowQuality ? 1.25 : 1.75;
 
   const canvas = document.getElementById('webgl-canvas');
+  canvas.addEventListener('webglcontextlost', handleContextLost);
+  canvas.addEventListener('webglcontextrestored', handleContextRestored);
   renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,

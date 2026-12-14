@@ -112,7 +112,7 @@ describe('MissionTimeline math and formatting', () => {
 
     const first = buildMilestoneTooltipData(juno, juno.milestones[0]);
     expect(first).toEqual({
-      title: 'Sobrevuelo del Polo Norte: Ciclones circumpolares y auroras',
+      title: 'North Pole flyby: Circumpolar cyclones and aurorae',
       offset: 'T-02:24',
       fov: 'FOV 42°',
       target: 'Jupiter',

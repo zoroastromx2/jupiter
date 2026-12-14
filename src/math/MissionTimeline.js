@@ -170,9 +170,13 @@ export function buildMilestoneTooltipData(
         ? mission.milestones.indexOf(milestone)
         : -1;
   const title =
-    lang && resolvedIndex >= 0
-      ? getMilestoneTitle(mission.key, resolvedIndex, lang, milestone.title ?? '')
-      : milestone.title ?? '';
+    resolvedIndex >= 0
+      ? getMilestoneTitle(
+          mission.key,
+          resolvedIndex,
+          lang ?? DEFAULT_LANGUAGE
+        )
+      : '';
 
   return {
     title,

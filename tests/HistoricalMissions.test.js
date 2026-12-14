@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MISSIONS,
-  MISSION_ORDER,
-  MISSION_PLANET_LABELS
+  MISSION_ORDER
 } from '../src/data/HistoricalMissions.js';
 
 const JOVIAN_KEYS = [
@@ -30,10 +29,6 @@ describe('Historical mission catalogue', () => {
       'cassiniGrandFinale'
     ]);
     expect(MISSION_ORDER.JUPITER).toEqual(JOVIAN_KEYS);
-    expect(MISSION_PLANET_LABELS).toEqual({
-      SATURN: 'Misiones a Saturno',
-      JUPITER: 'Misiones a Júpiter'
-    });
 
     for (const key of MISSION_ORDER.SATURN) {
       expect(MISSIONS.SATURN[key].key).toBe(key);

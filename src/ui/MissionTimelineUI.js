@@ -212,8 +212,7 @@ export class MissionTimelineUI {
       const localizedTitle = getMilestoneTitle(
         this.mission.key,
         i,
-        this.language,
-        milestone.title
+        this.language
       );
       const pct = Math.max(0, Math.min(100, milestone.t * 100));
 

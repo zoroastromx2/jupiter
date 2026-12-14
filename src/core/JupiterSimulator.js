@@ -10,6 +10,7 @@ import {
   TWO_PI,
   jupiterHeliocentricPosition
 } from '../math/KeplerOrbit.js';
+import { orientSurfaceMount } from './SurfaceView.js';
 
 const JUPITER = CONSTANTS.JUPITER;
 const MOON_IDS = ['IO', 'EUROPA', 'GANYMEDE', 'CALLISTO'];
@@ -108,41 +109,16 @@ export class JupiterSimulator {
 
     this.inverseMeshMatrix = new THREE.Matrix4();
     this.ioLocal = new THREE.Vector3();
-    this.worldQuaternion = new THREE.Quaternion();
-    this.inverseWorldQuaternion = new THREE.Quaternion();
-    this.localSunDirection = new THREE.Vector3();
-    this.surfaceAimDirection = new THREE.Vector3();
   }
 
   orientSurfaceView() {
-    this.mesh.updateWorldMatrix(true, false);
-    this.mesh.getWorldQuaternion(this.worldQuaternion);
-    this.inverseWorldQuaternion.copy(this.worldQuaternion).invert();
-    this.localSunDirection
-      .copy(this.sunDirection)
-      .applyQuaternion(this.inverseWorldQuaternion)
-      .normalize();
-
-    this.surfaceCameraMount.position
-      .copy(this.localSunDirection)
-      .multiplyScalar(1.015);
-
-    this.surfaceAimDirection.set(0, 0, 1);
-    this.surfaceAimDirection.addScaledVector(
-      this.localSunDirection,
-      -this.localSunDirection.z
-    );
-    if (this.surfaceAimDirection.lengthSq() < 1e-4) {
-      this.surfaceAimDirection.set(0, 1, 0);
-    }
-    this.surfaceAimDirection
-      .normalize()
-      .addScaledVector(this.localSunDirection, 0.05)
-      .normalize();
-
-    this.surfaceCameraTarget.position
-      .copy(this.surfaceCameraMount.position)
-      .addScaledVector(this.surfaceAimDirection, 3.0);
+    orientSurfaceMount({
+      mesh: this.mesh,
+      sunDirection: this.sunDirection,
+      mount: this.surfaceCameraMount,
+      target: this.surfaceCameraTarget,
+      radius: 1.015
+    });
   }
 
   update(daysSinceEpoch) {

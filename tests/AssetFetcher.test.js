@@ -116,3 +116,26 @@ describe('AssetFetcher probe models', () => {
     ]);
   });
 });
+
+describe('AssetFetcher timeouts', () => {
+  it('falls back when a texture request never finishes', async () => {
+    const fetcher = new AssetFetcher({
+      textureLoader: { load() {} },
+      timeoutMs: 5
+    });
+
+    const assets = await fetcher.loadAll();
+
+    expect(assets.jupiterColor.isDataTexture).toBe(true);
+    expect(assets.jupiterNormal.isDataTexture).toBe(true);
+  });
+
+  it('returns null when a GLB request never finishes', async () => {
+    const fetcher = new AssetFetcher({
+      gltfLoader: { load() {} },
+      timeoutMs: 5
+    });
+
+    expect(await fetcher.loadGLB('models/x.glb')).toBeNull();
+  });
+});

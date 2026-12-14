@@ -11,6 +11,7 @@ import {
   meanAnomalyRadians,
   orbitalPosition
 } from '../math/KeplerOrbit.js';
+import { orientSurfaceMount } from './SurfaceView.js';
 
 const MOON_STYLE = {
   IO: { color: 0xf2c26f, albedoBoost: 1.0, bounce: 0.12 },
@@ -99,10 +100,6 @@ export class GalileanMoonSimulator {
     this.mesh.add(this.surfaceCameraTarget);
 
     this.orbitPosition = new THREE.Vector3();
-    this.worldQuaternion = new THREE.Quaternion();
-    this.inverseWorldQuaternion = new THREE.Quaternion();
-    this.localSunDirection = new THREE.Vector3();
-    this.surfaceAimDirection = new THREE.Vector3();
     this.mesh.position.copy(this.placeOnOrbit(0));
 
     this.orbitLine = this.createOrbitLine();
@@ -183,34 +180,13 @@ export class GalileanMoonSimulator {
    * foreground while keeping the horizon level.
    */
   orientSurfaceView() {
-    this.mesh.updateWorldMatrix(true, false);
-    this.mesh.getWorldQuaternion(this.worldQuaternion);
-    this.inverseWorldQuaternion.copy(this.worldQuaternion).invert();
-    this.localSunDirection
-      .copy(this.jupiter.sunDirection)
-      .applyQuaternion(this.inverseWorldQuaternion)
-      .normalize();
-
-    this.surfaceCameraMount.position
-      .copy(this.localSunDirection)
-      .multiplyScalar(1.02);
-
-    this.surfaceAimDirection.set(0, 0, 1);
-    this.surfaceAimDirection.addScaledVector(
-      this.localSunDirection,
-      -this.localSunDirection.z
-    );
-    if (this.surfaceAimDirection.lengthSq() < 1e-4) {
-      this.surfaceAimDirection.set(0, 1, 0);
-    }
-    this.surfaceAimDirection
-      .normalize()
-      .addScaledVector(this.localSunDirection, 0.05)
-      .normalize();
-
-    this.surfaceCameraTarget.position
-      .copy(this.surfaceCameraMount.position)
-      .addScaledVector(this.surfaceAimDirection, 3.0);
+    orientSurfaceMount({
+      mesh: this.mesh,
+      sunDirection: this.jupiter.sunDirection,
+      mount: this.surfaceCameraMount,
+      target: this.surfaceCameraTarget,
+      radius: 1.02
+    });
   }
 
   setOrbitVisible(visible) {

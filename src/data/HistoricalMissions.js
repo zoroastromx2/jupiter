@@ -66,9 +66,6 @@ export const MISSIONS = {
       available: true,
       name: 'Pioneer 10',
       timestamp: '1973-12-04T02:26:00Z',
-      dateLabel: '1973-12-04 02:26 UTC',
-      description:
-        'First spacecraft to traverse the asteroid belt and fly past Jupiter, imaging the Galilean moons and crossing the planet’s shadow cone.',
       color: 0xffc46b,
       opticsMode: 1,
       model: 'pioneer_glb',
@@ -90,21 +87,18 @@ export const MISSIONS = {
       milestones: [
         {
           t: 0.25,
-          title: 'Cruce de lunas galileanas (Calisto, Ganímedes, Europa)',
           targetKey: 'JUPITER',
           instrumentName: 'Pioneer IPP - Imaging Photopolarimeter',
           defaultFov: 32
         },
         {
           t: 0.5,
-          title: 'Máxima aproximación (132,252 km) y ocultación tras Ío',
           targetKey: 'IO',
           instrumentName: 'Pioneer IPP - Narrow Field',
           defaultFov: 14
         },
         {
           t: 0.85,
-          title: 'Entrada al cono de sombra y salida hacia el espacio exterior',
           targetKey: 'JUPITER',
           instrumentName: 'Pioneer IPP - Imaging Photopolarimeter',
           defaultFov: 35
@@ -118,9 +112,6 @@ export const MISSIONS = {
       available: true,
       name: 'Pioneer 11',
       timestamp: '1974-12-03T05:21:19Z',
-      dateLabel: '1974-12-03 05:21 UTC',
-      description:
-        'High-inclination retrograde corkscrew beneath Jupiter’s South Pole, skimming the radiation belts before being deflected north toward Saturn.',
       color: 0xff9a62,
       opticsMode: 1,
       model: 'pioneer_glb',
@@ -141,21 +132,18 @@ export const MISSIONS = {
       milestones: [
         {
           t: 0.2,
-          title: 'Descenso polar sur y primeros planos de la Gran Mancha Roja',
           targetKey: 'JUPITER',
           instrumentName: 'Pioneer IPP - Imaging Photopolarimeter',
           defaultFov: 24
         },
         {
           t: 0.5,
-          title: 'Periapsis extremo (42,828 km) dentro de los cinturones de radiación',
           targetKey: 'JUPITER',
           instrumentName: 'Pioneer IPP - Wide Field',
           defaultFov: 35
         },
         {
           t: 0.85,
-          title: 'Impulso gravitatorio sobre el Polo Norte rumbo a Saturno',
           targetKey: 'JUPITER',
           targetOffset: [0, 0.9, 0],
           instrumentName: 'Pioneer IPP - Imaging Photopolarimeter',
@@ -170,9 +158,6 @@ export const MISSIONS = {
       available: true,
       name: 'Voyager 1',
       timestamp: '1979-03-05T12:05:26Z',
-      dateLabel: '1979-03-05 12:05 UTC',
-      description:
-        'Equatorial flyby through the Jovian system, revealing Io’s volcanoes and the ring plane before departing toward Saturn.',
       color: 0x62d9ff,
       opticsMode: 2,
       model: 'voyager',
@@ -194,21 +179,18 @@ export const MISSIONS = {
       milestones: [
         {
           t: 0.25,
-          title: 'Descubrimiento del Anillo Principal de Júpiter',
           targetKey: 'JUPITER_RINGS',
           instrumentName: 'Voyager ISS - Narrow Angle (NAC)',
           defaultFov: 12
         },
         {
           t: 0.55,
-          title: 'Periapsis joviano (348,890 km) y paso por Amaltea',
           targetKey: 'JUPITER',
           instrumentName: 'Voyager ISS - Wide Angle (WAC)',
           defaultFov: 20
         },
         {
           t: 0.78,
-          title: 'Sobrevuelo a Ío (20,570 km): Descubrimiento de volcanes activos',
           targetKey: 'IO',
           instrumentName: 'Voyager ISS - Narrow Angle (NAC)',
           defaultFov: 10
@@ -222,9 +204,6 @@ export const MISSIONS = {
       available: true,
       name: 'Voyager 2',
       timestamp: '1979-07-09T22:29:00Z',
-      dateLabel: '1979-07-09 22:29 UTC',
-      description:
-        'Wide Jovian flyby with close Ganymede and Europa encounters, ending in high-phase observations of the Halo and Main rings.',
       color: 0x7eb6ff,
       opticsMode: 2,
       model: 'voyager',
@@ -245,21 +224,18 @@ export const MISSIONS = {
       milestones: [
         {
           t: 0.2,
-          title: 'Sobrevuelos de Calisto y Ganímedes (62,130 km)',
           targetKey: 'GANYMEDE',
           instrumentName: 'Voyager ISS - Narrow Angle (NAC)',
           defaultFov: 12
         },
         {
           t: 0.5,
-          title: 'Encuentro con Europa (205,720 km): Corteza de hielo fracturado',
           targetKey: 'EUROPA',
           instrumentName: 'Voyager ISS - Narrow Angle (NAC)',
           defaultFov: 10
         },
         {
           t: 0.85,
-          title: 'Observación a contraluz de los anillos Halo y Main',
           targetKey: 'JUPITER_RINGS',
           instrumentName: 'Voyager ISS - Wide Angle (WAC)',
           defaultFov: 28
@@ -273,9 +249,6 @@ export const MISSIONS = {
       available: true,
       name: 'Galileo — Orbiter + Atmospheric Probe',
       timestamp: '1995-12-07T22:04:00Z',
-      dateLabel: '1995-12-07 22:04 UTC',
-      description:
-        'Dual spacecraft event: the orbiter performs the 49-minute Jupiter Orbit Insertion burn while the atmospheric probe enters the northern clouds at 170,000 km/h.',
       color: 0xf0a33c,
       opticsMode: 3,
       model: 'galileo',
@@ -305,21 +278,18 @@ export const MISSIONS = {
       milestones: [
         {
           t: 0.25,
-          title: 'Separación y aproximación de la Sonda Atmosférica',
           targetKey: 'JUPITER',
           instrumentName: 'Galileo SSI - Solid State Imaging',
           defaultFov: 25
         },
         {
           t: 0.5,
-          title: 'Entrada atmosférica de la sonda (170,000 km/h) y enlace de radio',
           targetKey: 'JUPITER',
           instrumentName: 'Galileo SSI - Solid State Imaging',
           defaultFov: 14
         },
         {
           t: 0.85,
-          title: 'Encendido de motor principal (JOI): Primer orbitador de Júpiter',
           targetKey: 'IO',
           instrumentName: 'Galileo SSI - Solid State Imaging',
           defaultFov: 20
@@ -333,9 +303,6 @@ export const MISSIONS = {
       available: true,
       name: 'Juno — Polar Perijove 1',
       timestamp: '2016-08-27T12:51:00Z',
-      dateLabel: '2016-08-27 12:51 UTC',
-      description:
-        'Ninety-degree polar plunge over the north pole, skimming 4,200 km above the clouds at 208,000 km/h before climbing out over the south pole.',
       color: 0x9df4c7,
       opticsMode: 4,
       model: 'juno',
@@ -355,7 +322,6 @@ export const MISSIONS = {
       milestones: [
         {
           t: 0.2,
-          title: 'Sobrevuelo del Polo Norte: Ciclones circumpolares y auroras',
           targetKey: 'JUPITER',
           targetOffset: [0, 0.95, 0],
           instrumentName: 'JunoCam - Push-Frame RGB',
@@ -363,14 +329,12 @@ export const MISSIONS = {
         },
         {
           t: 0.5,
-          title: 'Perijove 1 (4,200 km de las nubes) a 208,000 km/h',
           targetKey: 'JUPITER',
           instrumentName: 'JunoCam - Push-Frame Wide Angle',
           defaultFov: 52
         },
         {
           t: 0.85,
-          title: 'Salida sobre el Polo Sur y mapeo de la magnetósfera',
           targetKey: 'JUPITER',
           targetOffset: [0, -0.95, 0],
           instrumentName: 'JunoCam - Push-Frame RGB',
@@ -384,9 +348,4 @@ export const MISSIONS = {
 export const MISSION_ORDER = {
   SATURN: SATURN_MISSION_KEYS,
   JUPITER: ['pioneer10', 'pioneer11', 'voyager1', 'voyager2', 'galileo', 'juno']
-};
-
-export const MISSION_PLANET_LABELS = {
-  SATURN: 'Misiones a Saturno',
-  JUPITER: 'Misiones a Júpiter'
 };
