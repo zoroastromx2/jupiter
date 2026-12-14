@@ -101,6 +101,7 @@ let simulationDate = new Date();
 let selectedBodyId = 'jupiter';
 let simulationStarted = false;
 let followProbe = false;
+let instrumentOpticalMilestone = null;
 let assetFetcher = null;
 
 let missionSelectorEl;
@@ -373,6 +374,7 @@ function leaveInstrumentView(focusProbeAfter = false) {
   if (!cameraController?.isInstrumentLocked) return;
 
   cameraController.exitInstrumentView();
+  instrumentOpticalMilestone = null;
   missionSim?.setInstrumentMode(false);
   if (labelRenderer) labelRenderer.domElement.style.visibility = '';
   if (instrumentHudEl) instrumentHudEl.hidden = true;
@@ -492,9 +494,14 @@ function seekMissionToU(u, milestone = null) {
 
   if (cameraController?.isInstrumentLocked) {
     const opticalConfig =
-      milestone ?? missionSim.getActiveOpticalConfig(missionSim.currentU);
-    if (opticalConfig?.defaultFov) {
-      cameraController.setInstrumentFov(opticalConfig.defaultFov);
+      milestone ??
+      missionSim.getActiveOpticalConfig(missionSim.currentU) ??
+      null;
+    if (opticalConfig !== instrumentOpticalMilestone) {
+      instrumentOpticalMilestone = opticalConfig;
+      if (opticalConfig?.defaultFov) {
+        cameraController.setInstrumentFov(opticalConfig.defaultFov);
+      }
     }
     const opticalTarget = missionSim.getOpticalTargetPosition(
       missionSim.currentU
@@ -651,6 +658,7 @@ function toggleInstrumentView() {
   cameraController.setOpticsMode(missionSim.activeMission.opticsMode);
   cameraController.engageInstrumentView(missionSim.instrumentMount, fov);
   missionSim.setInstrumentMode(true);
+  instrumentOpticalMilestone = config ?? null;
 
   if (labelRenderer) labelRenderer.domElement.style.visibility = 'hidden';
   refreshMissionUi();
@@ -1069,6 +1077,14 @@ function tick() {
   missionSim.update(state.daysSinceEpoch, camera, frameDelta);
 
   if (cameraController.isInstrumentLocked) {
+    const opticalConfig =
+      missionSim.getActiveOpticalConfig(missionSim.currentU) ?? null;
+    if (opticalConfig !== instrumentOpticalMilestone) {
+      instrumentOpticalMilestone = opticalConfig;
+      if (opticalConfig?.defaultFov) {
+        cameraController.setInstrumentFov(opticalConfig.defaultFov);
+      }
+    }
     const opticalTarget = missionSim.getOpticalTargetPosition(
       missionSim.currentU
     );
