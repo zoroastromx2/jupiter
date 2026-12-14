@@ -24,6 +24,7 @@
         aria-label="Simulation of Jupiter and the moons Io, Europa, Ganymede and Callisto"
       ></canvas>
       <div id="labels-layer" aria-hidden="true"></div>
+      <div id="a11y-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
       <div class="screen-vignette" aria-hidden="true"></div>
 
       <header class="topbar">
@@ -68,10 +69,10 @@
             </button>
           </div>
 
-          <div class="clock glass" aria-live="polite">
+          <div class="clock glass">
             <div class="clock-heading">
               <span class="eyebrow" data-i18n="clockEyebrow">SIMULATION EPOCH</span>
-              <span id="hud-status" class="status-pill">LIVE</span>
+              <span id="hud-status" class="status-pill" aria-live="polite">LIVE</span>
             </div>
             <div class="clock-date">
               <time id="hud-date">—</time>
@@ -242,7 +243,7 @@
                 <h2 id="mission-timeline-title">Mission Timeline</h2>
                 <span id="mission-timeline-window" class="mission-timeline-window">—</span>
               </div>
-              <div class="mission-timeline-readout" aria-live="polite">
+              <div class="mission-timeline-readout">
                 <strong id="mission-timeline-offset">T+00:00</strong>
                 <span aria-hidden="true">·</span>
                 <span id="mission-timeline-status">50%</span>

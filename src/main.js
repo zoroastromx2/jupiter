@@ -123,6 +123,7 @@ let instrumentVelocityEl;
 let missionTimelineUI = null;
 let touchNavigation = null;
 let mobileDrawerOpen = false;
+let a11yStatusEl = null;
 
 const targetButtons = {};
 const mobileBodyChips = {};
@@ -595,9 +596,13 @@ function selectMission(planet, key) {
   refreshMissionUi();
   document.body.classList.add('mission-active');
   missionTimelineUI?.setMission(mission, state.daysSinceEpoch);
+  announceStatus(
+    t(currentLang, 'a11yMissionSelected', { mission: mission.name })
+  );
 }
 
 function clearActiveMission() {
+  const hadMission = Boolean(missionSim?.activeMission);
   const probeView =
     cameraController &&
     (cameraController.isInstrumentLocked ||
@@ -617,6 +622,7 @@ function clearActiveMission() {
   missionTimelineUI?.setMission(null);
   if (probeView) focusSelectedBody(false);
   refreshMissionUi();
+  if (hadMission) announceStatus(t(currentLang, 'a11yMissionCleared'));
 }
 
 function stopFollowingProbe() {
@@ -923,6 +929,7 @@ function jumpToDate(value) {
   refreshMissionUi();
   refreshInstrumentReadout();
   missionTimelineUI?.sync(state.daysSinceEpoch);
+  announceStatus(t(currentLang, 'a11yDateJump', { date: value }));
 }
 
 function jumpToNow() {
@@ -931,6 +938,7 @@ function jumpToNow() {
   refreshTimeControls();
   refreshClock();
   missionTimelineUI?.sync(state.daysSinceEpoch);
+  announceStatus(t(currentLang, 'a11yJumpNow'));
 }
 
 function refreshClock() {
@@ -1032,6 +1040,11 @@ function applyStaticTranslations() {
   for (let i = 0; i < disabledMissionOptions.length; i += 1) {
     disabledMissionOptions[i].title = saturnTitle;
   }
+}
+
+function announceStatus(message) {
+  if (!a11yStatusEl) return;
+  a11yStatusEl.textContent = message;
 }
 
 function applyLanguage(lang, persist = false) {
@@ -1166,6 +1179,7 @@ async function bootstrapApp() {
   });
   applyStaticTranslations();
 
+  a11yStatusEl = document.getElementById('a11y-status');
   lowQuality = useLowQuality();
   maxPixelRatio = lowQuality ? 1.25 : 1.75;
 
