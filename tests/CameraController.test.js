@@ -79,6 +79,27 @@ describe('CameraController', () => {
     expect(camera.up.toArray()).toEqual([0, 1, 0]);
   });
 
+  it('cancels a surface landing and restores orbital control', () => {
+    const { camera, controls, controller } = createHarness();
+    const { body, mount, aim } = createSurfaceBody();
+
+    controller.landOnSurface({
+      mesh: body,
+      surfaceCameraMount: mount,
+      surfaceCameraTarget: aim
+    });
+    expect(controller.isSurfaceLocked).toBe(false);
+    expect(controls.enabled).toBe(false);
+
+    expect(controller.cancelTransition()).toBe(true);
+
+    expect(controller.tween).toBeNull();
+    expect(controller.isSurfaceLocked).toBe(false);
+    expect(controller.surfaceMount).toBeNull();
+    expect(controls.enabled).toBe(true);
+    expect(camera.up.toArray()).toEqual([0, 1, 0]);
+  });
+
   it('enters instrument view and rides the optical mount', () => {
     const { camera, controls, controller } = createHarness();
     const mount = new THREE.Object3D();

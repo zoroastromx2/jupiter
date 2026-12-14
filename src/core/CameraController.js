@@ -238,6 +238,9 @@ export class CameraController {
     if (!this.tween) return false;
     this.tween.kill();
     this.tween = null;
+    if (this.surfaceMount) {
+      this.exitSurfaceView();
+    }
     if (this.currentTarget && !this.isSurfaceLocked && !this.isInstrumentLocked) {
       this.currentTarget.getWorldPosition(this.lastTargetPosition);
     }
