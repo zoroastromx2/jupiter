@@ -583,6 +583,11 @@ function selectMission(planet, key) {
 }
 
 function clearActiveMission() {
+  const probeView =
+    cameraController &&
+    (cameraController.isInstrumentLocked ||
+      cameraController.currentTarget === missionSim?.probeGroup);
+
   leaveInstrumentView(false);
   missionSim?.clearMission();
   followProbe = false;
@@ -595,6 +600,7 @@ function clearActiveMission() {
   cameraController?.setOpticsMode(0);
   document.body.classList.remove('mission-active');
   missionTimelineUI?.setMission(null);
+  if (probeView) focusSelectedBody(false);
   refreshMissionUi();
 }
 
