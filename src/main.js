@@ -604,6 +604,13 @@ function clearActiveMission() {
   refreshMissionUi();
 }
 
+function stopFollowingProbe() {
+  // Any manual camera move means the probe is no longer being followed.
+  if (!followProbe) return;
+  followProbe = false;
+  refreshMissionUi();
+}
+
 function toggleFollowProbe() {
   if (!missionSim?.activeMission) return;
 
@@ -675,6 +682,7 @@ function setRingsVisible(visible) {
 function viewRingsBacklight() {
   if (!ringsSim) return;
   leaveInstrumentView(false);
+  stopFollowingProbe();
   missionSim?.setInstrumentMode(false);
   if (labelRenderer) labelRenderer.domElement.style.visibility = '';
   setRingsVisible(true);
@@ -724,6 +732,7 @@ function focusSelectedBody(surface) {
   const simulator = bodySimulatorFor(selectedBodyId);
   if (!simulator) return;
   leaveInstrumentView(false);
+  stopFollowingProbe();
 
   if (surface) {
     simulator.orientSurfaceView?.();
@@ -825,6 +834,7 @@ function applyResponsiveControlProfile() {
 function handleDoubleTapOrbital() {
   const simulator = bodySimulatorFor(selectedBodyId);
   if (!simulator?.focusTarget || !cameraController) return;
+  stopFollowingProbe();
 
   simulator.focusTarget.getWorldPosition(doubleTapTargetPos);
   const currentDist = camera.position.distanceTo(doubleTapTargetPos);
