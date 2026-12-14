@@ -178,6 +178,7 @@ function connectCdp(wsEndpoint) {
     const pending = new Map();
     const consoleMessages = [];
     const exceptions = [];
+    const badResponses = [];
     let nextId = 0;
 
     const send = (method, params = {}) =>
@@ -210,6 +211,16 @@ function connectCdp(wsEndpoint) {
             message.params.exceptionDetails.text
         );
       }
+
+      if (message.method === 'Network.responseReceived') {
+        const response = message.params.response;
+        if (response?.status >= 400) {
+          badResponses.push({
+            url: response.url,
+            status: response.status
+          });
+        }
+      }
     });
 
     socket.addEventListener(
@@ -227,7 +238,14 @@ function connectCdp(wsEndpoint) {
           return response.result.result.value;
         };
 
-        resolveClient({ socket, send, evaluate, consoleMessages, exceptions });
+        resolveClient({
+          socket,
+          send,
+          evaluate,
+          consoleMessages,
+          exceptions,
+          badResponses
+        });
       },
       { once: true }
     );
@@ -308,7 +326,8 @@ async function main() {
     if (!page) throw new Error('Chrome exposed no page target.');
 
     client = await connectCdp(page.webSocketDebuggerUrl);
-    const { socket, send, evaluate, consoleMessages, exceptions } = client;
+    const { socket, send, evaluate, consoleMessages, exceptions, badResponses } =
+      client;
 
     await send('Runtime.enable');
     await send('Page.enable');
@@ -355,6 +374,9 @@ async function main() {
         /THREE\.Clock/.test(message.text) ||
         /Clock:.*deprecated/i.test(message.text)
     );
+    const localBadResponses = badResponses.filter(({ url }) =>
+      url.startsWith(`http://127.0.0.1:${serverPort}/`)
+    );
 
     const failures = [];
     if (firstFrameMs === null) {
@@ -377,6 +399,9 @@ async function main() {
     if (exceptions.length > 0) {
       failures.push(`${exceptions.length} uncaught exception(s)`);
     }
+    for (const response of localBadResponses) {
+      failures.push(`HTTP ${response.status} for ${response.url}`);
+    }
     if (clockWarnings.length > 0) {
       failures.push('THREE.Clock deprecation warning is present');
     }
@@ -392,6 +417,7 @@ async function main() {
       `  GLBs before frame ${glbsBeforeFirstFrame.length} (budget ${BUDGETS.glbsBeforeFirstFrame})`
     );
     console.log(`  exceptions        ${exceptions.length}`);
+    console.log(`  bad local HTTP    ${localBadResponses.length}`);
     console.log(`  Clock warnings    ${clockWarnings.length}`);
 
     if (failures.length > 0) {
