@@ -126,6 +126,11 @@ export class JovianRingsSimulator {
     this.group.visible = Boolean(visible);
   }
 
+  setSteps(steps) {
+    this.stepCount = Math.min(10, Math.max(1, Math.round(steps)));
+    this.uniforms.uRingSteps.value = this.stepCount;
+  }
+
   update(daysSinceEpoch) {
     const wrappedTime = ((daysSinceEpoch % 1000) + 1000) % 1000;
     this.uniforms.uTime.value = wrappedTime;

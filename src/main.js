@@ -105,6 +105,7 @@ let followProbe = false;
 let instrumentOpticalMilestone = null;
 let lowQuality = false;
 let maxPixelRatio = 1.75;
+let bloomPass = null;
 let assetFetcher = null;
 
 let missionSelectorEl;
@@ -1170,7 +1171,7 @@ function tick() {
 function onResize() {
   const width = window.innerWidth;
   const height = window.innerHeight;
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, maxPixelRatio);
+  const pixelRatio = applyQualityProfile();
 
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(width, height);
@@ -1186,6 +1187,16 @@ function onResize() {
     setMobileDrawerOpen(false);
   }
   syncMobileDrawerAccessibility();
+}
+
+function applyQualityProfile() {
+  lowQuality = useLowQuality();
+  maxPixelRatio = lowQuality ? 1.25 : 1.75;
+
+  if (bloomPass) bloomPass.enabled = !lowQuality;
+  ringsSim?.setSteps(lowQuality ? 6 : 10);
+
+  return Math.min(window.devicePixelRatio || 1, maxPixelRatio);
 }
 
 function handleContextLost(event) {
@@ -1279,16 +1290,14 @@ async function bootstrapApp() {
 
   composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  if (!lowQuality) {
-    composer.addPass(
-      new UnrealBloomPass(
-        new THREE.Vector2(window.innerWidth, window.innerHeight),
-        0.48,
-        0.42,
-        1.12
-      )
-    );
-  }
+  bloomPass = new UnrealBloomPass(
+    new THREE.Vector2(window.innerWidth, window.innerHeight),
+    0.48,
+    0.42,
+    1.12
+  );
+  bloomPass.enabled = !lowQuality;
+  composer.addPass(bloomPass);
   opticsPass = new ShaderPass(VintageOpticsShader);
   opticsPass.uniforms.uResolution.value.set(
     window.innerWidth,

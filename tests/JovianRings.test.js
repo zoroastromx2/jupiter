@@ -60,6 +60,14 @@ describe('Jovian dust rings', () => {
 
     expect(rings.stepCount).toBe(6);
     expect(rings.uniforms.uRingSteps.value).toBe(6);
+
+    rings.setSteps(10);
+    expect(rings.stepCount).toBe(10);
+    expect(rings.uniforms.uRingSteps.value).toBe(10);
+
+    rings.setSteps(0);
+    expect(rings.stepCount).toBe(1);
+    expect(rings.uniforms.uRingSteps.value).toBe(1);
   });
 
   it('advances time and moves the four shepherd markers', () => {
