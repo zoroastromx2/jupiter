@@ -47,6 +47,8 @@
   --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
   --display: 'Cinzel', 'Palatino Linotype', Georgia, serif;
   --sans: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  /* Keep the topbar clock and telemetry panel on the same left/right rail. */
+  --right-rail: 306px;
 }
 
 * {
@@ -267,7 +269,8 @@ button {
 }
 
 .clock {
-  min-width: 310px;
+  width: var(--right-rail);
+  min-width: 0;
   padding: 13px 17px 12px;
   border-radius: 17px;
 }
@@ -339,7 +342,7 @@ button {
   right: 24px;
   bottom: 52px;
   display: grid;
-  grid-template-columns: minmax(292px, 344px) minmax(0, 1fr) minmax(255px, 306px);
+  grid-template-columns: minmax(292px, 344px) minmax(0, 1fr) var(--right-rail);
   grid-template-areas: 'left center right';
   align-items: start;
   gap: 18px;
@@ -1877,7 +1880,7 @@ body.hud-hidden .bottombar {
 
   .telemetry-panel {
     align-self: end;
-    width: min(306px, 100%);
+    width: min(var(--right-rail), 100%);
   }
 
   .center-stack {
@@ -1942,6 +1945,7 @@ body.hud-hidden .bottombar {
   }
 
   .clock {
+    width: auto;
     min-width: 0;
     padding: 8px 11px;
     border-radius: 14px;
