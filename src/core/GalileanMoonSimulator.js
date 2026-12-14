@@ -216,8 +216,4 @@ export class GalileanMoonSimulator {
   setOrbitVisible(visible) {
     this.orbitLine.visible = Boolean(visible);
   }
-
-  getWorldPositionInto(target) {
-    return this.mesh.getWorldPosition(target);
-  }
 }

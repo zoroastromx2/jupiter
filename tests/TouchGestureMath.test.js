@@ -7,19 +7,17 @@ import {
   applySurfaceLookDelta,
   computePinchFov,
   computeTouchDistance,
-  computeTouchMidpoint,
   getTouchControlProfile,
   isDoubleTap,
   resolveSwipeSheetAction
 } from '../src/input/TouchGestureMath.js';
 
 describe('TouchGestureMath', () => {
-  it('computes touch distance and midpoint between two pointers', () => {
+  it('computes touch distance between two pointers', () => {
     const p1 = { x: 100, y: 200 };
     const p2 = { x: 130, y: 240 };
 
     expect(computeTouchDistance(p1, p2)).toBeCloseTo(50, 6);
-    expect(computeTouchMidpoint(p1, p2)).toEqual({ x: 115, y: 220 });
   });
 
   it('recognizes valid double-taps and rejects slow or distant taps', () => {

@@ -33,7 +33,6 @@ export class MissionTimelineUI {
     this.language = DEFAULT_LANGUAGE;
     this.lastDaysSinceEpoch = 0;
     this.isScrubbing = false;
-    this.lastActiveIndex = -1;
     this.markerButtons = [];
     this.stepButtons = [];
 
@@ -126,7 +125,6 @@ export class MissionTimelineUI {
   setMission(mission, daysSinceEpoch = 0) {
     this.mission = mission ?? null;
     this.lastDaysSinceEpoch = daysSinceEpoch;
-    this.lastActiveIndex = -1;
 
     if (!this.root) return;
 
@@ -365,7 +363,6 @@ export class MissionTimelineUI {
       }
     }
 
-    this.lastActiveIndex = activeIndex;
     return activeIndex;
   }
 }

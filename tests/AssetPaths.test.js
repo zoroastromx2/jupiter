@@ -61,7 +61,9 @@ describe('asset URL resolution', () => {
     });
 
     await fetcher.loadAll();
-    await fetcher.loadProbeModels();
+    await fetcher.loadProbeModel('pioneer11');
+    await fetcher.loadProbeModel('voyager1');
+    await fetcher.loadProbeModel('voyager2');
 
     expect(textureLoader.urls).toContain('/jupiter/textures/jupiter_color.jpg');
     expect(textureLoader.urls).toContain('/jupiter/textures/callisto_normal.jpg');

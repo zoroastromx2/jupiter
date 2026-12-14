@@ -20,7 +20,6 @@ const MOON_IDS = ['IO', 'EUROPA', 'GANYMEDE', 'CALLISTO'];
  */
 export class JupiterSimulator {
   constructor(scene, assets) {
-    this.assets = assets;
     this.radiusEq = toWebGLUnits(JUPITER.RADIUS_EQUATORIAL, JOVIAN_KM_PER_UNIT);
     this.radiusPolar = toWebGLUnits(JUPITER.RADIUS_POLAR, JOVIAN_KM_PER_UNIT);
     this.rotationPeriodDays = JUPITER.ROTATION_PERIOD_DAYS;
@@ -113,10 +112,6 @@ export class JupiterSimulator {
     this.inverseWorldQuaternion = new THREE.Quaternion();
     this.localSunDirection = new THREE.Vector3();
     this.surfaceAimDirection = new THREE.Vector3();
-  }
-
-  setAuroraIntensity(value) {
-    this.uniforms.uAuroraIntensity.value = Math.max(0, value);
   }
 
   orientSurfaceView() {

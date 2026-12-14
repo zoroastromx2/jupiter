@@ -5,7 +5,6 @@ import {
   JOVIAN_KM_PER_UNIT,
   J2000_EPOCH_MS,
   MS_PER_DAY,
-  calculateOblateness,
   dateToDaysSinceEpoch,
   setDateFromDays,
   toWebGLUnits
@@ -37,14 +36,6 @@ describe('Jovian constants', () => {
       expect(CONSTANTS[id].ECCENTRICITY).toBe(values[4]);
       expect(CONSTANTS[id].MEAN_ANOMALY_EPOCH).toBeTypeOf('number');
     }
-  });
-
-  it('derives Jupiter oblateness of about 0.06487', () => {
-    const flattening = calculateOblateness(
-      CONSTANTS.JUPITER.RADIUS_EQUATORIAL,
-      CONSTANTS.JUPITER.RADIUS_POLAR
-    );
-    expect(flattening).toBeCloseTo(0.06487, 4);
   });
 
   it('matches the four Jovian dust-ring boundaries in R_J', () => {

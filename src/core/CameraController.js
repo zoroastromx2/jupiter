@@ -35,8 +35,6 @@ export class CameraController {
     this.isSurfaceLocked = false;
     this.surfaceMount = null;
     this.surfaceTarget = null;
-    this.surfaceOrigin = new THREE.Vector3();
-    this.lastSurfaceTarget = new THREE.Vector3();
     this.surfaceLookYaw = 0;
     this.surfaceLookPitch = 0;
     this.surfaceForward = new THREE.Vector3();
@@ -54,24 +52,6 @@ export class CameraController {
     this.activeLensMode = 'WAC';
     this.opticsPass = null;
     this.opticsMode = 0;
-  }
-
-  static radiusOf(targetObject) {
-    const radius =
-      targetObject?.userData?.radius ??
-      targetObject?.geometry?.parameters?.radius ??
-      targetObject?.geometry?.boundingSphere?.radius ??
-      1;
-    return Math.max(0.0001, radius);
-  }
-
-  focusOnMesh(targetMesh, distanceMultiplier = 4, elevationBias = 0.28) {
-    if (!targetMesh) return;
-    this.focusOnObject(
-      targetMesh,
-      CameraController.radiusOf(targetMesh) * distanceMultiplier,
-      elevationBias
-    );
   }
 
   focusOnObject(targetObject, distance, elevationBias = 0.28) {
@@ -228,7 +208,6 @@ export class CameraController {
         this.camera.lookAt(this.controls.target);
         this.isSurfaceLocked = true;
         this.controls.enabled = false;
-        this.lastSurfaceTarget.copy(this.surfaceLookPosition);
         this.tween = null;
       }
     });

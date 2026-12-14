@@ -81,7 +81,6 @@ describe('Jovian dust rings', () => {
     const { rings } = createRings();
     rings.setVisible(false);
     expect(rings.group.visible).toBe(false);
-    expect(rings.visible).toBe(false);
     rings.setVisible(true);
     expect(rings.group.visible).toBe(true);
   });

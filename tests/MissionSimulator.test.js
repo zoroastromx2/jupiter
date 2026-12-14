@@ -5,12 +5,7 @@ import { MISSIONS } from '../src/data/HistoricalMissions.js';
 import { J2000_EPOCH_MS, MS_PER_DAY } from '../src/math/AstroScale.js';
 
 function createSimulator() {
-  return new MissionSimulator(
-    new THREE.Scene(),
-    {},
-    new THREE.PerspectiveCamera(),
-    {}
-  );
+  return new MissionSimulator({}, new THREE.PerspectiveCamera());
 }
 
 function createProbeSource() {
@@ -50,17 +45,13 @@ function createSystem() {
 }
 
 function createLifecycleSimulator() {
-  const scene = new THREE.Scene();
   const system = createSystem();
-  scene.add(system.anchor);
 
   return {
     system,
     simulator: new MissionSimulator(
-      scene,
       { JUPITER: system },
-      new THREE.PerspectiveCamera(),
-      {}
+      new THREE.PerspectiveCamera()
     )
   };
 }
@@ -151,16 +142,6 @@ describe('MissionSimulator playback mapping', () => {
     expect(simulator.applyProbeModel('unknown', source)).toBeNull();
     expect(simulator.applyProbeModel('pioneer11', null)).toBeNull();
   });
-
-  it('maps normalized timeline positions back to days since J2000', () => {
-    const simulator = createSimulator();
-    simulator.activeMission = MISSIONS.JUPITER.juno;
-
-    const peakDays = simulator.getDaysSinceEpochForU(0.5);
-    const northPoleDays = simulator.getDaysSinceEpochForU(0.2);
-
-    expect(peakDays - northPoleDays).toBeCloseTo(2.4 / 24, 10);
-  });
 });
 
 describe('MissionSimulator mission lifecycle', () => {
@@ -180,8 +161,6 @@ describe('MissionSimulator mission lifecycle', () => {
 
     expect(result).toBe(juno);
     expect(simulator.activeMission).toBe(juno);
-    expect(simulator.activeKey).toBe('juno');
-    expect(simulator.activePlanet).toBe('JUPITER');
     expect(simulator.activeSystem).toBe(system);
     expect(simulator.radiusEq).toBe(10);
     expect(simulator.trajectoryGroup.parent).toBe(system.anchor);
@@ -260,8 +239,6 @@ describe('MissionSimulator mission lifecycle', () => {
     expect(badge.element.remove).toHaveBeenCalled();
     expect(simulator.activeMission).toBeNull();
     expect(simulator.activeSystem).toBeNull();
-    expect(simulator.activeKey).toBeNull();
-    expect(simulator.activePlanet).toBeNull();
     expect(simulator.curve).toBeNull();
     expect(simulator.probeCurve).toBeNull();
     expect(simulator.lineGeometry).toBeNull();

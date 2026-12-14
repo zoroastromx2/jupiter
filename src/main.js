@@ -121,7 +121,6 @@ let instrumentLensReadoutEl;
 let instrumentDistanceEl;
 let instrumentVelocityEl;
 let missionTimelineUI = null;
-let touchNavigation = null;
 let mobileDrawerOpen = false;
 let a11yStatusEl = null;
 
@@ -1249,7 +1248,7 @@ async function bootstrapApp() {
 
   cameraController = new CameraController(camera, controls);
 
-  touchNavigation = new TouchNavigationController(canvas, cameraController, {
+  new TouchNavigationController(canvas, cameraController, {
     onFirstTouch: () => {
       document.getElementById('mobile-gesture-cue')?.classList.add('is-dismissed');
     },
@@ -1333,13 +1332,7 @@ async function bootstrapApp() {
       ringsSim
     }
   };
-  missionSim = new MissionSimulator(
-    scene,
-    missionSystems,
-    camera,
-    cameraController,
-    assets
-  );
+  missionSim = new MissionSimulator(missionSystems, camera, assets);
 
   createLabels();
   jupiterSim.update(state.daysSinceEpoch);

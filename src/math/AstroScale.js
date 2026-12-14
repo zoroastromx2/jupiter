@@ -27,12 +27,6 @@ export const JOVIAN_RINGS = {
 };
 
 export const CONSTANTS = {
-  EARTH: {
-    RADIUS_EQUATORIAL: 6378.137,
-    RADIUS_POLAR: 6356.752,
-    SUN_DISTANCE_KM: 149597870.7,
-    ORBIT_ECCENTRICITY: 0.0167
-  },
   JUPITER: {
     RADIUS_EQUATORIAL: 71492.0,
     RADIUS_POLAR: 66854.0,
@@ -94,17 +88,6 @@ export const CONSTANTS = {
   }
 };
 
-export const GALILEAN_MOON_IDS = ['IO', 'EUROPA', 'GANYMEDE', 'CALLISTO'];
-
-export function calculateOblateness(radiusEq, radiusPolar) {
-  if (radiusEq <= 0) throw new Error('Equatorial radius must be greater than zero.');
-  return (radiusEq - radiusPolar) / radiusEq;
-}
-
-export function getEarthToJupiterRatio() {
-  return CONSTANTS.JUPITER.RADIUS_EQUATORIAL / CONSTANTS.EARTH.RADIUS_EQUATORIAL;
-}
-
 /**
  * Scale a real measurement in kilometres into WebGL world units.
  */
@@ -128,24 +111,4 @@ export function setDateFromDays(days, target = new Date()) {
   return target;
 }
 
-export function daysToDate(days) {
-  return setDateFromDays(days, new Date());
-}
-
 export const SECONDS_PER_DAY = 86400.0;
-
-/**
- * Mean circular orbital speed in km/s.
- */
-export function calculateOrbitalVelocity(semiMajorAxisKm, orbitPeriodDays) {
-  if (semiMajorAxisKm <= 0 || orbitPeriodDays <= 0) {
-    throw new Error('Semi-major axis and orbital period must be greater than zero.');
-  }
-  return (2 * Math.PI * semiMajorAxisKm) / (orbitPeriodDays * SECONDS_PER_DAY);
-}
-
-export const ASTRONOMICAL_UNIT_KM = 149597870.7;
-
-export function kilometersToAU(kilometers) {
-  return kilometers / ASTRONOMICAL_UNIT_KM;
-}

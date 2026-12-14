@@ -9,8 +9,7 @@ import {
 } from '../i18n/I18n.js';
 import {
   MS_PER_HOUR,
-  getActiveMilestoneIndex,
-  missionUToDaysSinceEpoch
+  getActiveMilestoneIndex
 } from '../math/MissionTimeline.js';
 
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
@@ -49,23 +48,17 @@ function clamp(value, min, max) {
  *   { JUPITER: { planetMesh, anchor, radiusEq, scaleFactor, moons, ringsSim } }
  */
 export class MissionSimulator {
-  constructor(scene, systems, camera, cameraController, assets = null) {
-    this.scene = scene;
+  constructor(systems, camera, assets = null) {
     this.systems = systems;
     this.camera = camera;
-    this.cameraController = cameraController;
     this.assets = assets;
 
-    this.activePlanet = null;
     this.activeSystem = null;
     this.activeMission = null;
-    this.activeKey = null;
     this.curve = null;
     this.probeCurve = null;
-    this.curveCenter = new THREE.Vector3();
     this.curveRadius = 1;
     this.periapsisU = 0.5;
-    this.currentCurveU = 0;
     this.currentU = 0;
     this.eventMs = 0;
     this.windowHours = 48;
@@ -577,14 +570,11 @@ export class MissionSimulator {
 
     this.clearMission();
 
-    this.activePlanet = planetKey;
     this.activeSystem = system;
     this.activeMission = mission;
-    this.activeKey = missionKey;
     this.radiusEq = system.radiusEq;
     this.windowHours = mission.windowHours || 48;
     this.eventMs = Date.parse(mission.timestamp);
-    this.lastDaysSinceEpoch = daysSinceEpoch;
 
     this.trajectoryGroup.removeFromParent();
     system.anchor.add(this.trajectoryGroup);
@@ -618,7 +608,6 @@ export class MissionSimulator {
 
     const bounds = new THREE.Box3().setFromPoints(sampled);
     const sphere = bounds.getBoundingSphere(new THREE.Sphere());
-    this.curveCenter.copy(sphere.center);
     this.curveRadius = Math.max(0.5, sphere.radius);
 
     if (mission.probeControlPoints) {
@@ -827,11 +816,6 @@ export class MissionSimulator {
     );
   }
 
-  getDaysSinceEpochForU(missionU) {
-    if (!this.activeMission) return this.lastDaysSinceEpoch ?? 0;
-    return missionUToDaysSinceEpoch(this.activeMission, missionU);
-  }
-
   clearMission() {
     for (let i = 0; i < this.milestoneBadges.length; i += 1) {
       const badge = this.milestoneBadges[i];
@@ -870,8 +854,6 @@ export class MissionSimulator {
     this.curve = null;
     this.probeCurve = null;
     this.activeMission = null;
-    this.activeKey = null;
-    this.activePlanet = null;
     this.activeSystem = null;
     this.eventMs = 0;
     this.currentU = 0;
@@ -879,7 +861,6 @@ export class MissionSimulator {
   }
 
   update(daysSinceEpoch, camera = this.camera, deltaTime = 0.016) {
-    this.lastDaysSinceEpoch = daysSinceEpoch;
     if (!this.activeMission || !this.curve) return;
 
     const nowMs = J2000_EPOCH_MS + daysSinceEpoch * MS_PER_DAY;
@@ -892,7 +873,6 @@ export class MissionSimulator {
     this.currentU = u;
 
     const curveU = this.mapMissionTimeToCurveU(u);
-    this.currentCurveU = curveU;
     this.curve.getPointAt(curveU, this.probeGroup.position);
     this.curve.getTangentAt(curveU, this.tempTangent).normalize();
 

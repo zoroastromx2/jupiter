@@ -222,16 +222,6 @@ export class AssetFetcher {
     this.probeLoads[key] = pending;
     return pending;
   }
-
-  async loadProbeModels() {
-    await Promise.all([
-      this.loadProbeModel('pioneer11'),
-      this.loadProbeModel('voyager1'),
-      this.loadProbeModel('voyager2')
-    ]);
-
-    return this.assets.models;
-  }
 }
 
 export { ASSET_SPECS };

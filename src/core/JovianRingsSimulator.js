@@ -18,10 +18,8 @@ const SHEPHERD_INCLINATIONS = [
  */
 export class JovianRingsSimulator {
   constructor(jupiterSimulator, options = {}) {
-    this.jupiter = jupiterSimulator;
     this.radiusEq = jupiterSimulator.radiusEq;
     this.radiusPolar = jupiterSimulator.radiusPolar;
-    this.visible = true;
     this.stepCount = Math.min(10, Math.max(1, Math.round(options.steps ?? 10)));
 
     this.group = new THREE.Group();
@@ -125,12 +123,7 @@ export class JovianRingsSimulator {
   }
 
   setVisible(visible) {
-    this.visible = Boolean(visible);
-    this.group.visible = this.visible;
-  }
-
-  setExposure(value) {
-    this.uniforms.uRingExposure.value = Math.max(0, value);
+    this.group.visible = Boolean(visible);
   }
 
   update(daysSinceEpoch) {

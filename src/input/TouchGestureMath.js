@@ -16,17 +16,6 @@ export function computeTouchDistance(p1, p2) {
   return Math.hypot(dx, dy);
 }
 
-export function computeTouchMidpoint(p1, p2, out = { x: 0, y: 0 }) {
-  if (!p1 || !p2) {
-    out.x = 0;
-    out.y = 0;
-    return out;
-  }
-  out.x = (p1.x + p2.x) * 0.5;
-  out.y = (p1.y + p2.y) * 0.5;
-  return out;
-}
-
 export function isDoubleTap({
   firstTime,
   secondTime,

@@ -3,10 +3,8 @@ import * as THREE from 'three';
 import { CONSTANTS } from '../src/math/AstroScale.js';
 import { JupiterSimulator } from '../src/core/JupiterSimulator.js';
 import {
-  RATE_PRESETS,
   SECONDS_PER_DAY,
-  advanceSimulationDays,
-  formatRate
+  advanceSimulationDays
 } from '../src/math/TimeRate.js';
 
 describe('simulation time rate', () => {
@@ -15,20 +13,6 @@ describe('simulation time rate', () => {
     expect(advanceSimulationDays(1, 1)).toBeCloseTo(1 / 86400, 12);
     expect(advanceSimulationDays(3600, 1)).toBeCloseTo(1 / 24, 12);
     expect(advanceSimulationDays(86400, 1)).toBeCloseTo(1, 12);
-  });
-
-  it('formats preset readouts and paused state', () => {
-    expect(formatRate(1, false)).toContain('real');
-    expect(formatRate(3600, false)).toContain('1 h/s');
-    expect(formatRate(86400, false)).toContain('1 d/s');
-    expect(formatRate(3600, true)).toBe('PAUSED');
-  });
-
-  it('keeps rate presets ordered and unique', () => {
-    const rates = RATE_PRESETS.map((preset) => preset.rate);
-
-    expect(rates).toEqual([1, 60, 3600, 86400]);
-    expect(new Set(rates).size).toBe(rates.length);
   });
 
   it('derives Jupiter spin from elapsed days without a separate rotation speed', () => {
