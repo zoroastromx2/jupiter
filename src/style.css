@@ -1953,16 +1953,20 @@ body.hud-hidden .bottombar {
     scrollbar-color: rgba(226, 180, 118, 0.28) transparent;
     transform: translateY(calc(100% + 96px));
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
     transition:
       transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 180ms ease;
+      opacity 180ms ease,
+      visibility 0s linear 240ms;
   }
 
   body.mobile-drawer-open .hud-grid {
     transform: translateY(0);
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
+    transition-delay: 0s;
   }
 
   .mobile-sheet-handle {

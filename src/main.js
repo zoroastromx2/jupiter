@@ -824,6 +824,7 @@ function refreshTimeControls() {
 }
 
 function setMobileDrawerOpen(open) {
+  const wasOpen = mobileDrawerOpen;
   mobileDrawerOpen = Boolean(open);
   document.body.classList.toggle('mobile-drawer-open', mobileDrawerOpen);
 
@@ -837,6 +838,28 @@ function setMobileDrawerOpen(open) {
       currentLang,
       mobileDrawerOpen ? 'mobileControlsClose' : 'mobileControlsOpen'
     );
+  }
+
+  if (!mobileDrawerOpen && wasOpen && window.innerWidth <= 900) {
+    drawerBtn?.focus();
+  }
+  syncMobileDrawerAccessibility();
+}
+
+function syncMobileDrawerAccessibility() {
+  const hud = document.getElementById('hud-grid');
+  if (!hud) return;
+
+  const hidden = window.innerWidth <= 900 && !mobileDrawerOpen;
+  if (hidden) {
+    if (hud.contains(document.activeElement)) {
+      document.getElementById('btn-mobile-drawer')?.focus();
+    }
+    hud.setAttribute('aria-hidden', 'true');
+    hud.setAttribute('inert', '');
+  } else {
+    hud.removeAttribute('aria-hidden');
+    hud.removeAttribute('inert');
   }
 }
 
@@ -1162,6 +1185,7 @@ function onResize() {
   if (width > 900 && mobileDrawerOpen) {
     setMobileDrawerOpen(false);
   }
+  syncMobileDrawerAccessibility();
 }
 
 function setLoaderProgress(fraction) {
@@ -1468,6 +1492,7 @@ async function bootstrapApp() {
   window.addEventListener('resize', onResize);
 
   setRingsVisible(ringsVisible);
+  syncMobileDrawerAccessibility();
   applyLanguage(currentLang, false);
   timer.reset();
   requestAnimationFrame(tick);

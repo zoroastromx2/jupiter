@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
 
 describe('HUD live regions', () => {
   it('keeps the continuously updating clock and mission readout out of live regions', () => {
@@ -17,5 +18,19 @@ describe('HUD live regions', () => {
     expect(html).toContain(
       'id="hud-status" class="status-pill" aria-live="polite"'
     );
+  });
+});
+
+describe('mobile drawer accessibility', () => {
+  it('hides the collapsed drawer with visibility, not only opacity', () => {
+    const mobileRule = css.indexOf('/* Canvas-first mobile drawer');
+    const openRule = css.indexOf(
+      'body.mobile-drawer-open .hud-grid',
+      mobileRule
+    );
+    const closedRule = css.slice(mobileRule, openRule);
+
+    expect(closedRule).toContain('visibility: hidden');
+    expect(css.slice(openRule)).toContain('visibility: visible');
   });
 });
