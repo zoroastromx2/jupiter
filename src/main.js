@@ -102,6 +102,8 @@ let selectedBodyId = 'jupiter';
 let simulationStarted = false;
 let followProbe = false;
 let instrumentOpticalMilestone = null;
+let lowQuality = false;
+let maxPixelRatio = 1.75;
 let assetFetcher = null;
 
 let missionSelectorEl;
@@ -832,13 +834,21 @@ function setMobileDrawerOpen(open) {
   }
 }
 
-function applyResponsiveControlProfile() {
-  if (!controls) return;
-  const isCoarse =
+function isCoarsePointer() {
+  return (
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
-    window.matchMedia('(pointer: coarse)').matches;
-  const profile = getTouchControlProfile(isCoarse, window.innerWidth);
+    window.matchMedia('(pointer: coarse)').matches
+  );
+}
+
+function useLowQuality() {
+  return isCoarsePointer() || window.innerWidth <= 900;
+}
+
+function applyResponsiveControlProfile() {
+  if (!controls) return;
+  const profile = getTouchControlProfile(isCoarsePointer(), window.innerWidth);
   controls.rotateSpeed = profile.rotateSpeed;
   controls.zoomSpeed = profile.zoomSpeed;
   controls.panSpeed = profile.panSpeed;
@@ -1124,12 +1134,13 @@ function tick() {
 function onResize() {
   const width = window.innerWidth;
   const height = window.innerHeight;
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.75);
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, maxPixelRatio);
 
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(width, height);
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
+  composer.setPixelRatio(pixelRatio);
   composer.setSize(width, height);
   labelRenderer.setSize(width, height);
   starfieldSim?.setPixelRatio(pixelRatio);
@@ -1155,6 +1166,9 @@ async function bootstrapApp() {
   });
   applyStaticTranslations();
 
+  lowQuality = useLowQuality();
+  maxPixelRatio = lowQuality ? 1.25 : 1.75;
+
   const canvas = document.getElementById('webgl-canvas');
   renderer = new THREE.WebGLRenderer({
     canvas,
@@ -1165,7 +1179,9 @@ async function bootstrapApp() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio || 1, maxPixelRatio)
+  );
   renderer.setSize(window.innerWidth, window.innerHeight);
 
   scene = new THREE.Scene();
@@ -1209,13 +1225,16 @@ async function bootstrapApp() {
 
   composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(
-    new THREE.Vector2(window.innerWidth, window.innerHeight),
-    0.48,
-    0.42,
-    1.12
-  );
-  composer.addPass(bloom);
+  if (!lowQuality) {
+    composer.addPass(
+      new UnrealBloomPass(
+        new THREE.Vector2(window.innerWidth, window.innerHeight),
+        0.48,
+        0.42,
+        1.12
+      )
+    );
+  }
   opticsPass = new ShaderPass(VintageOpticsShader);
   opticsPass.uniforms.uResolution.value.set(
     window.innerWidth,
@@ -1250,7 +1269,9 @@ async function bootstrapApp() {
     new GalileanMoonSimulator(jupiterSim, 'GANYMEDE', assets),
     new GalileanMoonSimulator(jupiterSim, 'CALLISTO', assets)
   ];
-  ringsSim = new JovianRingsSimulator(jupiterSim);
+  ringsSim = new JovianRingsSimulator(jupiterSim, {
+    steps: lowQuality ? 6 : 10
+  });
   starfieldSim = new StarfieldSimulator(scene);
 
   sunLight = new THREE.DirectionalLight(0xfff1da, 2.2);

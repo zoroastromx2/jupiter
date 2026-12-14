@@ -17,11 +17,12 @@ const SHEPHERD_INCLINATIONS = [
  * reason about ring radii and vertical thickness in Jupiter-radii units.
  */
 export class JovianRingsSimulator {
-  constructor(jupiterSimulator) {
+  constructor(jupiterSimulator, options = {}) {
     this.jupiter = jupiterSimulator;
     this.radiusEq = jupiterSimulator.radiusEq;
     this.radiusPolar = jupiterSimulator.radiusPolar;
     this.visible = true;
+    this.stepCount = Math.min(10, Math.max(1, Math.round(options.steps ?? 10)));
 
     this.group = new THREE.Group();
     this.group.name = 'JovianDustRings';
@@ -56,6 +57,7 @@ export class JovianRingsSimulator {
       },
       uTime: { value: 0 },
       uRingExposure: { value: 1.0 },
+      uRingSteps: { value: this.stepCount },
       uRingInverseMatrix: { value: new THREE.Matrix4() }
     };
 

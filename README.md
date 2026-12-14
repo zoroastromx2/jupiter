@@ -24,8 +24,10 @@ npm run perf   # boot performance budget (Node 22+, headless Chrome)
 ```
 
 `npm run perf` serves `dist/`, launches Chrome under a fixed 20 Mbps profile and
-fails if the first frame, the initial payload or the lazy-model contract
-regresses. Set `CHROME_PATH` when Chrome is not in a standard location.
+fails if the first frame, sustained FPS, the initial payload or the lazy-model
+contract regresses. Set `CHROME_PATH` when Chrome is not in a standard location.
+The FPS check runs under software rendering, so it is a regression floor, not a
+device target; raise it with `PERF_MIN_FPS`.
 
 ## Controls
 
@@ -57,9 +59,10 @@ and select 1 h/s or 1 d/s to watch moon shadows cross the cloud belts.
 - The Jovian shader adds latitude-dependent zonal shear, eddy turbulence, a swirling Great Red Spot,
   HDR polar aurorae and the Io magnetic footprint.
 - The ring system uses the measured `R_J`-scaled Halo, Main, Amalthea Gossamer and Thebe Gossamer
-  boundaries. A back-side bounding cylinder runs a single-pass, 10-step jittered raymarch with a
-  Henyey-Greenstein silicate phase function (`g = 0.86`), analytical Jupiter shadowing, day-side
-  planetshine and tiny shepherd markers for Metis, Adrastea, Amalthea and Thebe.
+  boundaries. A back-side bounding cylinder runs a single-pass, up-to-10-step jittered raymarch (6
+  steps on low-quality touch devices) with a Henyey-Greenstein silicate phase function (`g = 0.86`),
+  analytical Jupiter shadowing, day-side planetshine and tiny shepherd markers for Metis, Adrastea,
+  Amalthea and Thebe.
 - Historical mission splines use Jupiter-equatorial-radius control points and Catmull-Rom
   kinematics. Mission selection jumps the shared `daysSinceEpoch` clock, updates the Jovian moons
   and transit shadows, and remaps each path so the scripted periapsis lands at its milestone time.

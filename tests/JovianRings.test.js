@@ -48,8 +48,18 @@ describe('Jovian dust rings', () => {
     expect(rings.mesh.material.depthWrite).toBe(false);
     expect(rings.mesh.material.blending).toBe(THREE.AdditiveBlending);
     expect(rings.uniforms.uRingExposure.value).toBe(1);
+    expect(rings.uniforms.uRingSteps.value).toBe(10);
     expect(rings.material.defines.HALO_INNER).toBe('1.288000');
     expect(rings.material.defines.THEBE_EXT_OUTER).toBe('3.650000');
+  });
+
+  it('uses fewer raymarch steps when asked for low quality', () => {
+    const scene = new THREE.Scene();
+    const jupiter = new JupiterSimulator(scene, EMPTY_ASSETS);
+    const rings = new JovianRingsSimulator(jupiter, { steps: 6 });
+
+    expect(rings.stepCount).toBe(6);
+    expect(rings.uniforms.uRingSteps.value).toBe(6);
   });
 
   it('advances time and moves the four shepherd markers', () => {

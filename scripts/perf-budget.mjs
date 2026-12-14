@@ -29,8 +29,10 @@ const DIST = join(ROOT, 'dist');
 const BUDGETS = {
   firstFrameMs: Number(process.env.PERF_FIRST_FRAME_MS ?? 8_000),
   initialTransferBytes: Number(process.env.PERF_TRANSFER_BYTES ?? 4_000_000),
-  glbsBeforeFirstFrame: Number(process.env.PERF_GLBS_BEFORE_FRAME ?? 0)
+  glbsBeforeFirstFrame: Number(process.env.PERF_GLBS_BEFORE_FRAME ?? 0),
+  minFps: Number(process.env.PERF_MIN_FPS ?? 2)
 };
+const FPS_SAMPLE_MS = Number(process.env.PERF_FPS_SAMPLE_MS ?? 2_000);
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -279,6 +281,27 @@ function killChrome(child) {
   });
 }
 
+async function measureFps(evaluate, durationMs) {
+  return evaluate(`new Promise((resolve) => {
+    let frames = 0;
+    let done = false;
+    const started = performance.now();
+    const finish = () => {
+      if (done) return;
+      done = true;
+      const elapsed = Math.max(1, performance.now() - started);
+      resolve({ frames, elapsed, fps: frames / (elapsed / 1000) });
+    };
+    const step = () => {
+      frames += 1;
+      if (performance.now() - started >= ${durationMs}) finish();
+      else requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    setTimeout(finish, ${durationMs + 2_000});
+  })`);
+}
+
 async function main() {
   if (typeof WebSocket === 'undefined') {
     throw new Error('This script requires Node.js 22+ (global WebSocket).');
@@ -351,6 +374,8 @@ async function main() {
     }
 
     await sleep(1_500);
+    const fpsSample = await measureFps(evaluate, FPS_SAMPLE_MS);
+    const sustainedFps = Number.isFinite(fpsSample?.fps) ? fpsSample.fps : 0;
 
     const raw = await evaluate(`JSON.stringify({
       resources: performance.getEntriesByType('resource').map((entry) => ({
@@ -396,6 +421,11 @@ async function main() {
         `initial transfer ${initialTransferBytes} B > ${BUDGETS.initialTransferBytes} B`
       );
     }
+    if (sustainedFps < BUDGETS.minFps) {
+      failures.push(
+        `sustained FPS ${sustainedFps.toFixed(1)} < ${BUDGETS.minFps}`
+      );
+    }
     if (exceptions.length > 0) {
       failures.push(`${exceptions.length} uncaught exception(s)`);
     }
@@ -412,6 +442,9 @@ async function main() {
     );
     console.log(
       `  initial transfer  ${initialTransferBytes} B (budget ${BUDGETS.initialTransferBytes} B)`
+    );
+    console.log(
+      `  sustained FPS     ${sustainedFps.toFixed(1)} (budget ${BUDGETS.minFps})`
     );
     console.log(
       `  GLBs before frame ${glbsBeforeFirstFrame.length} (budget ${BUDGETS.glbsBeforeFirstFrame})`

@@ -2,6 +2,7 @@ uniform vec3 uSunDirection;
 uniform vec3 uJupiterRadius;
 uniform float uTime;
 uniform float uRingExposure;
+uniform float uRingSteps;
 uniform mat4 uRingInverseMatrix;
 
 varying vec3 vWorldPosition;
@@ -225,7 +226,8 @@ void main() {
   if (tFar <= tNear) discard;
 
   const int STEP_COUNT = 10;
-  float dt = (tFar - tNear) / float(STEP_COUNT);
+  float stepCount = clamp(uRingSteps, 1.0, float(STEP_COUNT));
+  float dt = (tFar - tNear) / stepCount;
   float jitter = interleavedGradientNoise(gl_FragCoord.xy);
   float cosTheta = dot(sunLocal, rd);
   float phase = hgPhase(cosTheta);
@@ -239,6 +241,7 @@ void main() {
   vec3 scattered = vec3(0.0);
 
   for (int i = 0; i < STEP_COUNT; i++) {
+    if (float(i) >= stepCount) break;
     float t = tNear + (float(i) + jitter) * dt;
     if (i == 0 && hasPlaneCrossing) t = tPlane;
     vec3 p = ro + rd * t;
