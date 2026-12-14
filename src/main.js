@@ -328,9 +328,7 @@ function refreshMissionUi() {
   instrumentViewStateEl.textContent = cameraController?.isInstrumentLocked
     ? onLabel
     : offLabel;
-  instrumentLensStateEl.textContent = cameraController?.isInstrumentLocked
-    ? `${cameraController.activeLensMode} ${Math.round(camera.fov)}°`
-    : '—';
+  refreshInstrumentLensReadout();
 
   if (active && missionDescriptionEl) {
     missionDescriptionEl.textContent = getMissionDescription(
@@ -344,6 +342,15 @@ function refreshMissionUi() {
     instrumentHudEl.hidden = true;
   }
   updateViewState();
+}
+
+function refreshInstrumentLensReadout() {
+  const label = cameraController?.isInstrumentLocked
+    ? `${cameraController.activeLensMode} ${Math.round(camera.fov)}°`
+    : '—';
+
+  if (instrumentLensStateEl) instrumentLensStateEl.textContent = label;
+  if (instrumentLensReadoutEl) instrumentLensReadoutEl.textContent = label;
 }
 
 function refreshInstrumentReadout() {
@@ -363,8 +370,7 @@ function refreshInstrumentReadout() {
 
   instrumentMissionNameEl.textContent = missionSim.activeMission.name;
   instrumentNameEl.textContent = config?.instrumentName ?? '—';
-  instrumentLensReadoutEl.textContent =
-    `${cameraController.activeLensMode} ${Math.round(camera.fov)}°`;
+  refreshInstrumentLensReadout();
   instrumentDistanceEl.textContent = `${Math.round(distanceKm).toLocaleString()} km`;
   instrumentVelocityEl.textContent = `${velocityKmS.toFixed(2)} km/s`;
   instrumentHudEl.hidden = false;
@@ -1197,8 +1203,7 @@ async function bootstrapApp() {
     onDoubleTapSurface: handleDoubleTapSurface,
     onDoubleTapInstrument: toggleInstrumentLens,
     onInstrumentZoom: () => {
-      refreshMissionUi();
-      refreshInstrumentReadout();
+      refreshInstrumentLensReadout();
     }
   });
 
